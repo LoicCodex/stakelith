@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where to stake SOL, GRAM, ETH and BTC: platforms compared, Stakelith</title>
+  <meta name="description" content="Jito, Marinade, Tonstakers, Lido, Rocket Pool, Babylon… The yield of the main staking platforms, measured on the blockchain.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1b1d" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Where to stake SOL, GRAM, ETH and BTC: platforms compared, Stakelith">
+  <meta property="og:description" content="Jito, Marinade, Tonstakers, Lido, Rocket Pool, Babylon… The yield of the main staking platforms, measured on the blockchain.">
+  <meta property="og:image" content="https://loiccodex.github.io/stakelith/preview.jpg">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="boot.js"></script>
+  <script type="module" src="page.js"></script>
+  <script type="module" src="platforms.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="./" translate="no"><svg viewBox="0 0 29 34" aria-hidden="true"><g stroke="#17181a" stroke-width="1.7" stroke-linejoin="round"><path fill="#d6336c" d="M1.0 22.5V28.5a10.5 4 0 0 0 21 0V22.5"/><ellipse fill="#d6336c" cx="11.5" cy="22.5" rx="10.5" ry="4"/><path fill="#ffd53d" d="M7.0 14V20.5a10.5 4 0 0 0 21 0V14"/><ellipse fill="#ffe587" cx="17.5" cy="14" rx="10.5" ry="4"/><path fill="#7a3fa0" d="M1.0 5.2V12a10.5 4 0 0 0 21 0V5.2"/><ellipse fill="#a06cc4" cx="11.5" cy="5.2" rx="10.5" ry="4"/></g></svg>Stakelith</a>
+      <nav id="navigation" aria-label="Main">
+        <a href="tracker.html">My staking</a>
+        <a href="platforms.html" aria-current="page">Platforms</a>
+        <a href="doc.html">Docs</a>
+      </nav>
+      <div class="preferences">
+        <label class="language"><span aria-hidden="true"></span>
+          <select id="language" aria-label="Language" autocomplete="off">
+            <option value="en" lang="en">English</option>
+            <option value="fr" lang="fr">Français</option>
+            <option value="es" lang="es">Español</option>
+            <option value="de" lang="de">Deutsch</option>
+            <option value="it" lang="it">Italiano</option>
+            <option value="pt" lang="pt">Português</option>
+          </select>
+        </label>
+        <button id="theme" type="button" class="icon"><svg viewBox="0 0 20 20" aria-hidden="true"><mask id="crescent"><path fill="#fff" d="M0 0h20v20H0z"/><circle cx="12.4" cy="8" r="3.7"/></mask><circle class="sun" cx="10" cy="10" r="4.2" mask="url(#crescent)"/><path class="rays" d="M10 1.2v2.6M10 16.2v2.6M1.2 10h2.6M16.2 10h2.6M3.8 3.8l1.8 1.8M14.4 14.4l1.8 1.8M3.8 16.2l1.8-1.8M14.4 5.6l1.8-1.8"/></svg></button>
+      </div>
+      <button id="menu" type="button" class="button quiet" aria-expanded="false" aria-controls="navigation">Menu</button>
+    </div>
+  </header>
+  <main>
+    <section class="platforms">
+      <div>
+        <h1>Where to stake, and what it earns</h1>
+        <p class="lead">What each platform really paid out, measured on the blockchain.</p>
+        <div id="coins" class="choices coins" role="group" aria-label="Choose a crypto"></div>
+      </div>
+      <div id="core" class="core"></div>
+    </section>
+
+    <section>
+      <div class="heading">
+        <h2 id="crypto-name"></h2>
+        <div id="sorting" class="choices" role="group" aria-label="Sort by"></div>
+      </div>
+      <p id="crypto-intro" class="lead"></p>
+      <div class="ranking platform-list">
+        <div class="row titles" aria-hidden="true"><span>Platform</span><span>Yield per year</span><span class="number wide-only">Deposited</span><span class="number wide-only">Measured over</span></div>
+        <ol id="list"></ol>
+      </div>
+      <p id="measure-date" class="note" style="margin-top: 1.5rem"></p>
+    </section>
+
+    <section>
+      <h2>Before you choose</h2>
+      <div class="advice">
+        <div><h3>Type the address yourself</h3><p>Copies of these sites circulate in ads. Use the links on this page, and check the address before connecting your wallet.</p></div>
+        <div><h3>A staking token can lose its value</h3><p>It depends on a program, and one flaw is enough to drain it. Direct staking avoids this risk.</p></div>
+        <div><h3>Ask yourself where the difference comes from</h3><p>A higher yield often hides extra risk, or a reward paid in another currency.</p></div>
+        <div><h3>These links earn us nothing</h3><p>No referrals, no deals. And this is not a recommendation.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      <a class="brand" href="./" translate="no"><svg viewBox="0 0 29 34" aria-hidden="true"><g stroke="#17181a" stroke-width="1.7" stroke-linejoin="round"><path fill="#d6336c" d="M1.0 22.5V28.5a10.5 4 0 0 0 21 0V22.5"/><ellipse fill="#d6336c" cx="11.5" cy="22.5" rx="10.5" ry="4"/><path fill="#ffd53d" d="M7.0 14V20.5a10.5 4 0 0 0 21 0V14"/><ellipse fill="#ffe587" cx="17.5" cy="14" rx="10.5" ry="4"/><path fill="#7a3fa0" d="M1.0 5.2V12a10.5 4 0 0 0 21 0V5.2"/><ellipse fill="#a06cc4" cx="11.5" cy="5.2" rx="10.5" ry="4"/></g></svg>Stakelith</a>
+      <p>Open source, free, and read-only.</p>
+    </div>
+    <div>
+      <h2>The site</h2>
+      <ul>
+        <li><a href="tracker.html">My staking</a></li>
+        <li><a href="platforms.html">Platforms</a></li>
+        <li><a href="tracker.html?demo">Demo</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Learn</h2>
+      <ul>
+        <li><a href="doc.html">Docs</a></li>
+        <li><a href="sources.html">Sources</a></li>
+        <li><a href="legal.html#risks">Staking risks</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>The project</h2>
+      <ul>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="https://github.com/LoicCodex/stakelith">Source code</a></li>
+        <li><a href="legal.html">Legal notice</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
