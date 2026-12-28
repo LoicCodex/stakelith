@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My staking, Stakelith</title>
+  <meta name="description" content="Your staking rewards read on the blockchain, your validator compared with the others, and your projections.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1b1d" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="My staking, Stakelith">
+  <meta property="og:description" content="Your staking rewards read on the blockchain, your validator compared with the others, and your projections.">
+  <meta property="og:image" content="https://loiccodex.github.io/stakelith/preview.jpg">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="boot.js"></script>
+  <script type="module" src="page.js"></script>
+  <script type="module" src="tracker.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="./" translate="no"><svg viewBox="0 0 29 34" aria-hidden="true"><g stroke="#17181a" stroke-width="1.7" stroke-linejoin="round"><path fill="#d6336c" d="M1.0 22.5V28.5a10.5 4 0 0 0 21 0V22.5"/><ellipse fill="#d6336c" cx="11.5" cy="22.5" rx="10.5" ry="4"/><path fill="#ffd53d" d="M7.0 14V20.5a10.5 4 0 0 0 21 0V14"/><ellipse fill="#ffe587" cx="17.5" cy="14" rx="10.5" ry="4"/><path fill="#7a3fa0" d="M1.0 5.2V12a10.5 4 0 0 0 21 0V5.2"/><ellipse fill="#a06cc4" cx="11.5" cy="5.2" rx="10.5" ry="4"/></g></svg>Stakelith</a>
+      <nav id="navigation" aria-label="Main">
+        <a href="tracker.html" aria-current="page">My staking</a>
+        <a href="platforms.html">Platforms</a>
+        <a href="doc.html">Docs</a>
+      </nav>
+      <div class="preferences">
+        <label class="language"><span aria-hidden="true"></span>
+          <select id="language" aria-label="Language" autocomplete="off">
+            <option value="en" lang="en">English</option>
+            <option value="fr" lang="fr">Français</option>
+            <option value="es" lang="es">Español</option>
+            <option value="de" lang="de">Deutsch</option>
+            <option value="it" lang="it">Italiano</option>
+            <option value="pt" lang="pt">Português</option>
+          </select>
+        </label>
+        <button id="theme" type="button" class="icon"><svg viewBox="0 0 20 20" aria-hidden="true"><mask id="crescent"><path fill="#fff" d="M0 0h20v20H0z"/><circle cx="12.4" cy="8" r="3.7"/></mask><circle class="sun" cx="10" cy="10" r="4.2" mask="url(#crescent)"/><path class="rays" d="M10 1.2v2.6M10 16.2v2.6M1.2 10h2.6M16.2 10h2.6M3.8 3.8l1.8 1.8M14.4 14.4l1.8 1.8M3.8 16.2l1.8-1.8M14.4 5.6l1.8-1.8"/></svg></button>
+      </div>
+      <button id="menu" type="button" class="button quiet" aria-expanded="false" aria-controls="navigation">Menu</button>
+    </div>
+  </header>
+  <div class="wide">
+    <div class="toolbar">
+      <div id="sync" class="sync" hidden>
+        <button id="refresh" type="button" aria-label="Update"></button>
+        <div><p id="status" role="status"></p><span aria-hidden="true">Update</span></div>
+      </div>
+      <div class="actions">
+        <button id="hide-amounts" type="button" class="icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 10S4.6 4.8 10 4.8s8.5 5.2 8.5 5.2-3.1 5.2-8.5 5.2S1.5 10 1.5 10z"/><circle cx="10" cy="10" r="2.4"/><path class="strike" d="M3.5 16.5l13-13"/></svg></button>
+        <button id="open-add" type="button" class="button">Track an address</button>
+      </div>
+    </div>
+    <p id="demo-banner" class="banner" hidden>Demo: the wallets are made up, the validators are real. <a href="tracker.html">Track my addresses</a></p>
+    <div id="errors" class="banner warning" role="alert" hidden></div>
+  </div>
+
+  <main id="empty" hidden>
+    <section class="hero">
+      <div>
+        <h1>Which address do you want to track?</h1>
+        <p class="lead">Stakelith reads the blockchain and keeps your earnings on your device, nowhere else.</p>
+        <form id="start-form" autocomplete="off">
+          <label for="start-address">Your public address</label>
+          <div>
+            <input id="start-address" name="address" required spellcheck="false" maxlength="400" placeholder="Solana, TON, 0x, Bitcoin or TRON">
+            <button type="submit" class="button">Track</button>
+          </div>
+          <p class="warning" role="alert"></p>
+        </form>
+        <div class="actions">
+          <button id="open-add-empty" type="button" class="button quiet">Choose the network and name</button>
+          <a class="button quiet" href="?demo">See the demo</a>
+        </div>
+      </div>
+      <figure>
+        <div id="empty-core" class="core"></div>
+        <figcaption>What Stakelith can read</figcaption>
+      </figure>
+    </section>
+  </main>
+
+  <main id="waiting" class="wide start" hidden>
+    <h1>Going back in time</h1>
+    <p class="lead">Allow about a minute. Your balances come first.</p>
+    <div id="stacking" class="stacking" aria-hidden="true"></div>
+  </main>
+
+  <main id="dashboard" hidden>
+    <section class="overview" aria-labelledby="value-title">
+      <div>
+        <h1 id="value-title">Staked, live estimate</h1>
+        <p id="counter" class="counter amount"></p>
+        <dl id="pace" class="pace"></dl>
+      </div>
+      <figure class="core-figure">
+        <div id="core-tabs" class="choices" role="group" aria-label="What the core shows"></div>
+        <div id="core" class="core"></div>
+        <div id="epoch" class="epoch" hidden><i></i></div>
+        <figcaption id="core-caption"></figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="gains-title">
+      <div class="heading">
+        <h2 id="gains-title">Cumulative rewards</h2>
+        <div id="periods" class="choices" role="group" aria-label="Period"></div>
+      </div>
+      <p id="total-gains" class="big-result amount" style="margin-top: 1rem"></p>
+      <div id="gains-chart"></div>
+      <p class="note">In euros, at today’s price. <span id="history"></span> <button id="download" type="button" class="link">Download my earnings as CSV</button></p>
+    </section>
+
+    <section aria-labelledby="wallets-title">
+      <h2 id="wallets-title">Your wallets</h2>
+      <div id="wallets"></div>
+    </section>
+
+    <section id="validators-block" aria-labelledby="validators-title" hidden>
+      <h2 id="validators-title">Your validator against the others</h2>
+      <p id="validators-summary" class="lead"></p>
+      <div class="ranking-tools">
+        <div id="criteria" class="choices" role="group" aria-label="Sort by"></div>
+        <input id="search" type="search" placeholder="Search for a validator" aria-label="Search for a validator" style="max-width: 16rem">
+      </div>
+      <div id="validators" class="ranking">
+        <div id="validator-titles" class="row titles" aria-hidden="true"></div>
+        <ol id="validator-list"></ol>
+      </div>
+      <div class="ranking-tools">
+        <p id="criterion-note" class="note"></p>
+        <button id="more-validators" type="button" class="button quiet">Show more</button>
+      </div>
+      <div class="subsection">
+        <h3>Yield and consistency</h3>
+        <p class="note">One dot per validator. The best place is the top left.</p>
+        <div id="validators-chart"></div>
+        <p class="note">A gap of a few hundredths is mostly luck: it isn’t worth switching for.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="simulation-title">
+      <h2 id="simulation-title">What about in a few years?</h2>
+      <p class="note">At a constant yield, leaving out price changes.</p>
+      <div class="simulation">
+        <div>
+          <div class="currencies">
+            <div id="currencies" class="choices" role="group" aria-label="Crypto"></div>
+            <select id="other-crypto" aria-label="Look at another crypto" autocomplete="off"></select>
+          </div>
+          <p id="simulation-source" class="note"></p>
+          <div id="settings"></div>
+        </div>
+        <div>
+          <p id="result-gains" class="big-result amount"></p>
+          <p id="result-text" class="result"></p>
+          <div id="simulation-chart"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="removal" class="toast" role="status" hidden></div>
+  <p id="announcement" class="sr-only" role="status"></p>
+
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <form id="add-form" method="dialog">
+      <h2 id="add-title">Track an address</h2>
+      <label>Public address <input name="address" required autocomplete="off" spellcheck="false" maxlength="400" placeholder="The network is picked for you">
+      </label>
+      <fieldset>
+        <legend>Network</legend>
+        <label class="network" data-crypto="auto"><input type="radio" name="network" value="auto" checked>Automatic</label>
+        <label class="network" data-crypto="solana" translate="no"><input type="radio" name="network" value="solana">Solana</label>
+        <label class="network" data-crypto="ton" translate="no"><input type="radio" name="network" value="ton">TON</label>
+        <label class="network" data-crypto="ethereum" translate="no"><input type="radio" name="network" value="ethereum">Ethereum</label>
+        <label class="network" data-crypto="bitcoin" translate="no"><input type="radio" name="network" value="bitcoin">Bitcoin</label>
+        <label class="network" data-crypto="tron" translate="no"><input type="radio" name="network" value="tron">TRON</label>
+        <label class="network" data-crypto="hyperliquid" translate="no"><input type="radio" name="network" value="hyperliquid">Hyperliquid</label>
+        <label class="network" data-crypto="dollars"><input type="radio" name="network" value="dollars">Stablecoins</label>
+      </fieldset>
+      <p id="network-hint" class="note"></p>
+      <label>Name (optional) <input name="name" maxlength="40" placeholder="Ledger">
+      </label>
+      <label id="deposit-field" hidden><span id="deposit-name"></span>
+        <input name="deposit" inputmode="decimal" autocomplete="off">
+        <span class="note">Deposits minus withdrawals, to work out what you have earned since the start.</span>
+      </label>
+      <p id="add-error" class="warning" role="alert"></p>
+      <div class="actions">
+        <button type="submit" class="button">Track</button>
+        <button type="button" id="close-add" class="button quiet">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer>
+    <div>
+      <a class="brand" href="./" translate="no"><svg viewBox="0 0 29 34" aria-hidden="true"><g stroke="#17181a" stroke-width="1.7" stroke-linejoin="round"><path fill="#d6336c" d="M1.0 22.5V28.5a10.5 4 0 0 0 21 0V22.5"/><ellipse fill="#d6336c" cx="11.5" cy="22.5" rx="10.5" ry="4"/><path fill="#ffd53d" d="M7.0 14V20.5a10.5 4 0 0 0 21 0V14"/><ellipse fill="#ffe587" cx="17.5" cy="14" rx="10.5" ry="4"/><path fill="#7a3fa0" d="M1.0 5.2V12a10.5 4 0 0 0 21 0V5.2"/><ellipse fill="#a06cc4" cx="11.5" cy="5.2" rx="10.5" ry="4"/></g></svg>Stakelith</a>
+      <p>Open source, free, and read-only.</p>
+    </div>
+    <div>
+      <h2>The site</h2>
+      <ul>
+        <li><a href="tracker.html">My staking</a></li>
+        <li><a href="platforms.html">Platforms</a></li>
+        <li><a href="tracker.html?demo">Demo</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Learn</h2>
+      <ul>
+        <li><a href="doc.html">Docs</a></li>
+        <li><a href="sources.html">Sources</a></li>
+        <li><a href="legal.html#risks">Staking risks</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>The project</h2>
+      <ul>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="https://github.com/LoicCodex/stakelith">Source code</a></li>
+        <li><a href="legal.html">Legal notice</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
