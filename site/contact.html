@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact, Stakelith</title>
+  <meta name="description" content="A bug, an idea, a question about Stakelith? Write to us on GitHub.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1b1d" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Contact, Stakelith">
+  <meta property="og:description" content="A bug, an idea, a question about Stakelith? Write to us on GitHub.">
+  <meta property="og:image" content="https://loiccodex.github.io/stakelith/preview.jpg">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="boot.js"></script>
+  <script type="module" src="page.js"></script>
+  <script type="module" src="contact.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="./" translate="no"><svg viewBox="0 0 29 34" aria-hidden="true"><g stroke="#17181a" stroke-width="1.7" stroke-linejoin="round"><path fill="#d6336c" d="M1.0 22.5V28.5a10.5 4 0 0 0 21 0V22.5"/><ellipse fill="#d6336c" cx="11.5" cy="22.5" rx="10.5" ry="4"/><path fill="#ffd53d" d="M7.0 14V20.5a10.5 4 0 0 0 21 0V14"/><ellipse fill="#ffe587" cx="17.5" cy="14" rx="10.5" ry="4"/><path fill="#7a3fa0" d="M1.0 5.2V12a10.5 4 0 0 0 21 0V5.2"/><ellipse fill="#a06cc4" cx="11.5" cy="5.2" rx="10.5" ry="4"/></g></svg>Stakelith</a>
+      <nav id="navigation" aria-label="Main">
+        <a href="tracker.html">My staking</a>
+        <a href="platforms.html">Platforms</a>
+        <a href="doc.html">Docs</a>
+      </nav>
+      <div class="preferences">
+        <label class="language"><span aria-hidden="true"></span>
+          <select id="language" aria-label="Language" autocomplete="off">
+            <option value="en" lang="en">English</option>
+            <option value="fr" lang="fr">Français</option>
+            <option value="es" lang="es">Español</option>
+            <option value="de" lang="de">Deutsch</option>
+            <option value="it" lang="it">Italiano</option>
+            <option value="pt" lang="pt">Português</option>
+          </select>
+        </label>
+        <button id="theme" type="button" class="icon"><svg viewBox="0 0 20 20" aria-hidden="true"><mask id="crescent"><path fill="#fff" d="M0 0h20v20H0z"/><circle cx="12.4" cy="8" r="3.7"/></mask><circle class="sun" cx="10" cy="10" r="4.2" mask="url(#crescent)"/><path class="rays" d="M10 1.2v2.6M10 16.2v2.6M1.2 10h2.6M16.2 10h2.6M3.8 3.8l1.8 1.8M14.4 14.4l1.8 1.8M3.8 16.2l1.8-1.8M14.4 5.6l1.8-1.8"/></svg></button>
+      </div>
+      <button id="menu" type="button" class="button quiet" aria-expanded="false" aria-controls="navigation">Menu</button>
+    </div>
+  </header>
+  <main>
+    <section class="page-header" style="--field: var(--field-orange); --pattern: var(--granite)">
+      <h1>A bug, an idea, a question?</h1>
+      <p>GitHub opens with your message already filled in, and you check it before sending.</p>
+    </section>
+
+    <section class="letter">
+      <form id="message" data-repo="https://github.com/LoicCodex/stakelith">
+        <div id="topics" class="choices" role="group" aria-label="Subject"></div>
+        <label>In one sentence <input name="title" required maxlength="100" autocomplete="off">
+        </label>
+        <label>The details <textarea name="text" rows="7" maxlength="3000"></textarea>
+        </label>
+        <p id="message-warning" class="warning" role="alert"></p>
+        <div class="actions"><button type="submit" class="button">Continue on GitHub</button></div>
+        <p class="note">You need a GitHub account, which is free.</p>
+      </form>
+      <div class="text-column">
+        <h2>Before you write</h2>
+        <ul class="links">
+          <li>The message will be public: leave out wallet addresses and amounts.</li>
+          <li>Anyone who asks for your recovery phrase is a thief, even if they claim to be from Stakelith.</li>
+          <li>For a problem with a staking platform, contact its team.</li>
+        </ul>
+        <p>The answer may already be in <a href="doc.html#troubleshooting">the documentation</a> or among <a href="https://github.com/LoicCodex/stakelith/issues" target="_blank" rel="noopener noreferrer">the messages already received</a>.</p>
+        <h3>Found a security flaw?</h3>
+        <p>Just write “I found a flaw”, without describing it: you’ll be told where to send the details in private.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      <a class="brand" href="./" translate="no"><svg viewBox="0 0 29 34" aria-hidden="true"><g stroke="#17181a" stroke-width="1.7" stroke-linejoin="round"><path fill="#d6336c" d="M1.0 22.5V28.5a10.5 4 0 0 0 21 0V22.5"/><ellipse fill="#d6336c" cx="11.5" cy="22.5" rx="10.5" ry="4"/><path fill="#ffd53d" d="M7.0 14V20.5a10.5 4 0 0 0 21 0V14"/><ellipse fill="#ffe587" cx="17.5" cy="14" rx="10.5" ry="4"/><path fill="#7a3fa0" d="M1.0 5.2V12a10.5 4 0 0 0 21 0V5.2"/><ellipse fill="#a06cc4" cx="11.5" cy="5.2" rx="10.5" ry="4"/></g></svg>Stakelith</a>
+      <p>Open source, free, and read-only.</p>
+    </div>
+    <div>
+      <h2>The site</h2>
+      <ul>
+        <li><a href="tracker.html">My staking</a></li>
+        <li><a href="platforms.html">Platforms</a></li>
+        <li><a href="tracker.html?demo">Demo</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Learn</h2>
+      <ul>
+        <li><a href="doc.html">Docs</a></li>
+        <li><a href="sources.html">Sources</a></li>
+        <li><a href="legal.html#risks">Staking risks</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>The project</h2>
+      <ul>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="https://github.com/LoicCodex/stakelith">Source code</a></li>
+        <li><a href="legal.html">Legal notice</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
