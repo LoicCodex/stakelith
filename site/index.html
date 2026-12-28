@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stakelith: how much does your staking really earn?</title>
+  <meta name="description" content="Stakelith finds on the blockchain every staking reward you received in SOL, GRAM, ETH or BTC, converts it to euros and compares your validator with the others. Free, no account.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1b1d" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Stakelith: how much does your staking really earn?">
+  <meta property="og:description" content="Stakelith finds on the blockchain every staking reward you received in SOL, GRAM, ETH or BTC, converts it to euros and compares your validator with the others. Free, no account.">
+  <meta property="og:image" content="https://loiccodex.github.io/stakelith/preview.jpg">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="boot.js"></script>
+  <script type="module" src="page.js"></script>
+  <script type="module" src="home.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="./" translate="no"><svg viewBox="0 0 29 34" aria-hidden="true"><g stroke="#17181a" stroke-width="1.7" stroke-linejoin="round"><path fill="#d6336c" d="M1.0 22.5V28.5a10.5 4 0 0 0 21 0V22.5"/><ellipse fill="#d6336c" cx="11.5" cy="22.5" rx="10.5" ry="4"/><path fill="#ffd53d" d="M7.0 14V20.5a10.5 4 0 0 0 21 0V14"/><ellipse fill="#ffe587" cx="17.5" cy="14" rx="10.5" ry="4"/><path fill="#7a3fa0" d="M1.0 5.2V12a10.5 4 0 0 0 21 0V5.2"/><ellipse fill="#a06cc4" cx="11.5" cy="5.2" rx="10.5" ry="4"/></g></svg>Stakelith</a>
+      <nav id="navigation" aria-label="Main">
+        <a href="tracker.html">My staking</a>
+        <a href="platforms.html">Platforms</a>
+        <a href="doc.html">Docs</a>
+      </nav>
+      <div class="preferences">
+        <label class="language"><span aria-hidden="true"></span>
+          <select id="language" aria-label="Language" autocomplete="off">
+            <option value="en" lang="en">English</option>
+            <option value="fr" lang="fr">Français</option>
+            <option value="es" lang="es">Español</option>
+            <option value="de" lang="de">Deutsch</option>
+            <option value="it" lang="it">Italiano</option>
+            <option value="pt" lang="pt">Português</option>
+          </select>
+        </label>
+        <button id="theme" type="button" class="icon"><svg viewBox="0 0 20 20" aria-hidden="true"><mask id="crescent"><path fill="#fff" d="M0 0h20v20H0z"/><circle cx="12.4" cy="8" r="3.7"/></mask><circle class="sun" cx="10" cy="10" r="4.2" mask="url(#crescent)"/><path class="rays" d="M10 1.2v2.6M10 16.2v2.6M1.2 10h2.6M16.2 10h2.6M3.8 3.8l1.8 1.8M14.4 14.4l1.8 1.8M3.8 16.2l1.8-1.8M14.4 5.6l1.8-1.8"/></svg></button>
+      </div>
+      <button id="menu" type="button" class="button quiet" aria-expanded="false" aria-controls="navigation">Menu</button>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <h1>How much does your staking really earn?</h1>
+        <p class="lead">Paste an address. Stakelith reads the blockchain, finds what you earned and tells you how much that is in euros.</p>
+        <form id="start-form" autocomplete="off">
+          <label for="start-address">Your public address</label>
+          <div>
+            <input id="start-address" name="address" required spellcheck="false" maxlength="400" placeholder="Solana, TON, 0x, Bitcoin or TRON">
+            <button type="submit" class="button">Track</button>
+          </div>
+          <p class="warning" role="alert"></p>
+        </form>
+        <p class="note">Free, no account, no key or secret phrase. <a href="tracker.html?demo">See the demo</a></p>
+      </div>
+      <figure>
+        <div id="core" class="core"></div>
+        <figcaption id="core-caption"></figcaption>
+      </figure>
+    </section>
+
+    <section class="field">
+      <h2>Out of <span id="shown-rate">…</span>, you keep <span id="real-rate">…</span></h2>
+      <p id="inflation-text" class="lead">To pay the rewards, the network creates new SOL. Part of what you earn only makes up for that inflation.</p>
+      <div id="gauge" class="gauge" style="--share: 100%">
+        <i></i><i></i>
+        <p><strong>Your real gain</strong></p>
+        <p><strong>Inflation</strong></p>
+      </div>
+    </section>
+
+    <section class="two-columns">
+      <div>
+        <h2>All your staking at a glance</h2>
+        <p class="lead">Each layer is one of your addresses. Click it to see what it earned, month by month.</p>
+        <div class="example">
+          <p>100 SOL staked, live</p>
+          <p id="demo-counter" class="counter"></p>
+        </div>
+      </div>
+      <figure class="core-figure">
+        <div id="demo-tabs" class="choices" role="group" aria-label="What the core shows"></div>
+        <div id="demo-core" class="core"></div>
+        <figcaption id="demo-caption"></figcaption>
+      </figure>
+    </section>
+
+    <section class="two-columns">
+      <div>
+        <h2>Is your validator any good?</h2>
+        <p class="lead">Some miss blocks, others raise their commission without warning.</p>
+        <div id="criteria" class="choices" role="group" aria-label="Sort by"></div>
+        <input id="search" type="search" placeholder="Search for a validator" aria-label="Search for a validator">
+      </div>
+      <div class="ranking ranking-preview">
+        <ol id="validator-list"></ol>
+        <p id="validators-note" class="note"></p>
+      </div>
+    </section>
+
+    <section>
+      <h2>What about in a few years?</h2>
+      <p class="note">At a constant yield, leaving out price changes.</p>
+      <div class="simulation">
+        <div>
+          <div id="currencies" class="choices" role="group" aria-label="Crypto"></div>
+          <div id="settings"></div>
+        </div>
+        <div>
+          <p id="result-gains" class="big-result"></p>
+          <p id="result-text" class="result"></p>
+          <div id="simulation-chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="questions">
+      <h2>Before you paste your address</h2>
+      <dl>
+        <div><dt>Can this site steal from me?</dt><dd>No. It never asks for a secret phrase or a private key. If a site asks for them, close it.</dd></div>
+        <div><dt>Where does my data go?</dt><dd>It stays in your browser. Your address only goes to the public servers that read the blockchain.</dd></div>
+        <div><dt>Are the numbers exact?</dt><dd>Past rewards are. The counter and the simulation are estimates, <a href="doc.html#compound">explained here</a>.</dd></div>
+        <div><dt>What can I track?</dt><dd>Staking on Solana, TON, Ethereum, Bitcoin, TRON and Hyperliquid, and dollars lent through Aave, Sky or Ethena. <a href="doc.html#address">See the list</a>.</dd></div>
+      </dl>
+    </section>
+
+    <section class="final">
+      <h2 id="final-title">A Solana reward lands every 26 hours</h2>
+      <p id="final-text" class="lead"></p>
+      <a class="button big" href="tracker.html">See what I’ve received</a>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      <a class="brand" href="./" translate="no"><svg viewBox="0 0 29 34" aria-hidden="true"><g stroke="#17181a" stroke-width="1.7" stroke-linejoin="round"><path fill="#d6336c" d="M1.0 22.5V28.5a10.5 4 0 0 0 21 0V22.5"/><ellipse fill="#d6336c" cx="11.5" cy="22.5" rx="10.5" ry="4"/><path fill="#ffd53d" d="M7.0 14V20.5a10.5 4 0 0 0 21 0V14"/><ellipse fill="#ffe587" cx="17.5" cy="14" rx="10.5" ry="4"/><path fill="#7a3fa0" d="M1.0 5.2V12a10.5 4 0 0 0 21 0V5.2"/><ellipse fill="#a06cc4" cx="11.5" cy="5.2" rx="10.5" ry="4"/></g></svg>Stakelith</a>
+      <p>Open source, free, and read-only.</p>
+    </div>
+    <div>
+      <h2>The site</h2>
+      <ul>
+        <li><a href="tracker.html">My staking</a></li>
+        <li><a href="platforms.html">Platforms</a></li>
+        <li><a href="tracker.html?demo">Demo</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Learn</h2>
+      <ul>
+        <li><a href="doc.html">Docs</a></li>
+        <li><a href="sources.html">Sources</a></li>
+        <li><a href="legal.html#risks">Staking risks</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>The project</h2>
+      <ul>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="https://github.com/LoicCodex/stakelith">Source code</a></li>
+        <li><a href="legal.html">Legal notice</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
