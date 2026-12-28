@@ -59,7 +59,7 @@ def _sync_everything():
 
     # The price server often makes us wait: the sync moves on without it
     parallel = ThreadPoolExecutor(1)
-    euro_prices = parallel.submit(_attempt, ("Euro prices", lambda: database.save_info("prices", prices.in_euros())))
+    all_prices = parallel.submit(_attempt, ("Prices", lambda: database.save_info("prices", prices.in_euros())))
     parallel.shutdown(wait=False)
 
     urgent, ranking, following = [], [], []
@@ -86,11 +86,11 @@ def _sync_everything():
             errors += [e for e in workers.map(_attempt, tasks) if e and e not in errors]
         database.save_info("sync", {"date": int(time.time()), "errors": errors})
 
-    _step["message"] = "Waiting for the euro price"
-    while not euro_prices.done() and not _run_again.wait(.1):
+    _step["message"] = "Waiting for the prices"
+    while not all_prices.done() and not _run_again.wait(.1):
         pass
-    if euro_prices.done() and euro_prices.result():
-        errors.append(euro_prices.result())
+    if all_prices.done() and all_prices.result():
+        errors.append(all_prices.result())
         database.save_info("sync", {"date": int(time.time()), "errors": errors})
     return errors
 
