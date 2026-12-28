@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from staking import database, ethereum, platforms, solana, ton
+from staking import database, ethereum, platforms, prices, solana, ton
 from staking.network import NetworkError
 
 DAY = 86400
@@ -17,7 +17,8 @@ def sources(monkeypatch):
     """All the sources down, except those a test repairs."""
     def fail():
         raise NetworkError("down")
-    names = ["_solana_network", "_prices", "_solana_pools", "_marinade", "_ton", "_ethereum", "_babylon", "_justlend", "_vote", "_hyperliquid"]
+    names = ["_solana_network", "_prices", "_exchange", "_solana_pools", "_marinade", "_ton", "_ethereum", "_babylon", "_justlend",
+             "_vote", "_hyperliquid"]
     for name in names:
         function = lambda: fail()  # noqa: E731
         function.__name__ = name
@@ -59,6 +60,29 @@ def test_a_source_that_is_down_keeps_its_last_figures(sources, capsys):
     assert (read("babylon")["advertised"], read("marinade")["apy"]) == (.008, .05)
     assert "down" in capsys.readouterr().out
     assert not platforms.state()["running"]
+
+
+def test_only_the_currencies_in_use_are_offered(monkeypatch):
+    answers = {
+        "currencies": [
+            {"iso_code": "USD", "type": "currency", "iso_numeric": "840"}, {"iso_code": "MAD", "type": "currency", "iso_numeric": "504"},
+            {"iso_code": "XDR", "type": "currency", "iso_numeric": "960"}, {"iso_code": "CNH", "type": "currency", "iso_numeric": None},
+            {"iso_code": "XAU", "type": "metal", "iso_numeric": "959"}, {"iso_code": "BTC", "type": "crypto", "iso_numeric": None}],
+        "rates": [{"date": "2026-12-28", "base": "EUR", "quote": q, "rate": r}
+                  for q, r in {"USD": 1.0692, "MAD": 11.03, "XDR": .82, "CNH": 7.15, "XAU": .0003, "BTC": .00002}.items()],
+    }
+    monkeypatch.setattr(prices, "call", lambda method, url, **options: answers[url.rsplit("/", 1)[1]])
+    assert prices.exchange_rates() == {"USD": 1.0692, "MAD": 11.03}
+
+
+def test_without_new_exchange_rates_we_keep_the_last_ones(sources, tmp_path):
+    published = tmp_path / "platforms.json"
+    published.write_text(json.dumps({"date": 5, "exchange": {"USD": 1.05, "MAD": 11}, "list": []}))
+    sources.setattr(platforms, "FALLBACK", published)
+    assert platforms.state()["exchange"] == {"USD": 1.05, "MAD": 11}
+    sources.setattr(platforms, "_exchange", lambda: {"exchange": {"USD": 1.07}})
+    platforms.measure()
+    assert platforms.state()["exchange"] == {"USD": 1.07, "MAD": 11}
 
 
 def test_one_measurement_per_hour(sources):
