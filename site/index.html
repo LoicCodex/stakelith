@@ -3,11 +3,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Stakelith: how much does your staking really earn?</title>
-  <meta name="description" content="Stakelith finds on the blockchain every staking reward you received in SOL, GRAM, ETH or BTC, converts it to euros and compares your validator with the others. Free, no account.">
+  <meta name="description" content="Stakelith finds on the blockchain every staking reward you received in SOL, GRAM, ETH or BTC, converts it to your currency and compares your validator with the others. Free, no account.">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1b1b1d" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Stakelith: how much does your staking really earn?">
-  <meta property="og:description" content="Stakelith finds on the blockchain every staking reward you received in SOL, GRAM, ETH or BTC, converts it to euros and compares your validator with the others. Free, no account.">
+  <meta property="og:description" content="Stakelith finds on the blockchain every staking reward you received in SOL, GRAM, ETH or BTC, converts it to your currency and compares your validator with the others. Free, no account.">
   <meta property="og:image" content="https://loiccodex.github.io/stakelith/preview.jpg">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -25,7 +25,10 @@
         <a href="doc.html">Docs</a>
       </nav>
       <div class="preferences">
-        <label class="language"><span aria-hidden="true"></span>
+        <label class="short-menu"><span aria-hidden="true"></span>
+          <select id="currency" aria-label="Currency" autocomplete="off"></select>
+        </label>
+        <label class="short-menu"><span aria-hidden="true"></span>
           <select id="language" aria-label="Language" autocomplete="off">
             <option value="en" lang="en">English</option>
             <option value="fr" lang="fr">Français</option>
@@ -44,7 +47,7 @@
     <section class="hero">
       <div>
         <h1>How much does your staking really earn?</h1>
-        <p class="lead">Paste an address. Stakelith reads the blockchain, finds what you earned and tells you how much that is in euros.</p>
+        <p class="lead">Paste an address. Stakelith reads the blockchain, finds what you earned and tells you how much that is in your currency.</p>
         <form id="start-form" autocomplete="off">
           <label for="start-address">Your public address</label>
           <div>
