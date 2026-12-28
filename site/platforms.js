@@ -2,7 +2,8 @@
 import { createCore, label } from "./core-sample.js";
 import { fetchPlatforms } from "./data.js";
 import { t, tMessage } from "./language.js";
-import { NAMES, UNITS, choiceGroup, compact, compactEuros, fullDate, el, percent, reorderRows } from "./tools.js";
+import { compactMoney, convert, ready } from "./money.js";
+import { NAMES, UNITS, choiceGroup, compact, fullDate, el, percent, reorderRows } from "./tools.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -74,10 +75,10 @@ function renderRow(p, share) {
   }
   const row = rows.get(p.id);
   const [, bar, total, period] = row.children;
-  const price = data.prices[UNITS[p.network]];
+  const price = convert(data.prices)[UNITS[p.network]];
   bar.lastChild.textContent = apyOf(p) == null ? t`Unknown` : percent(apyOf(p));
   total.replaceChildren(p.total ? `${compact(p.total)}\u00a0${UNITS[p.network]}` : t`Unknown`,
-    p.total && price ? el("small", {}, el("br"), compactEuros(p.total * price)) : "");
+    p.total && price ? el("small", {}, el("br"), compactMoney(p.total * price)) : "");
   period.textContent = p.apy == null ? t`advertised` : p.days > 1 ? t`${p.days} days` : t`1 epoch`;
   row.style.setProperty("--share", share);
   return row;
@@ -87,10 +88,11 @@ choiceGroup($("coins"), Object.entries(NAMES), network, select);
 for (const button of $("coins").children) button.dataset.crypto = button.value;
 choiceGroup($("sorting"), Object.entries(SORTINGS), sorting, (key) => { sorting = key; render(); });
 select(network);
+addEventListener("currency", render);
 
 async function load() {
   try {
-    data = await fetchPlatforms();
+    [data] = await Promise.all([fetchPlatforms(), ready]);
     render();
     const date = fullDate(data.date);
     $("measure-date").textContent = [
