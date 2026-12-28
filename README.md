@@ -17,6 +17,7 @@ Many apps show an advertised yield. Stakelith measures the one you actually rece
 - **Solana validators ranked** in five ways: yield, SOL delegated, number of users, risk versus return, and ROI with the MEV bonus
 - **40 platforms compared** on what they pay, not on what they advertise: Jito, Marinade, Tonstakers, Lido, Aave, Sky, JustLend…
 - **A simulation** from 1 to 20 years: compound interest, cost of the commission, monthly deposits, and the same amount placed in another crypto
+- **Your currency**: the dollar, the pound, the yen… about 150 in all, at the rates published by the central banks
 - **Amounts you can hide** in one click, to share a screenshot
 - **Six languages** (English, French, Spanish, German, Italian, Portuguese), following your browser, with a light and a dark mode
 
@@ -85,13 +86,14 @@ Checked on 16 validators at epoch 1125: less than 1% away from the rewards reall
 
 | File | Role |
 |---|---|
-| `staking/solana.py`, `ton.py`, `ethereum.py`, `bitcoin.py`, `tron.py`, `hyperliquid.py`, `prices.py` | read the blockchains and the prices |
+| `staking/solana.py`, `ton.py`, `ethereum.py`, `bitcoin.py`, `tron.py`, `hyperliquid.py`, `prices.py` | read the blockchains, the prices and the exchange rates |
 | `staking/platforms.py` | catalog of the platforms, and measurement of their yields |
 | `staking/network.py` | HTTP calls, with another try when a server holds us back |
 | `staking/calculations.py` | the maths, without any network call |
 | `staking/database.py` | SQLite history |
 | `staking/sync.py`, `portfolio.py` | full sync, then preparation of the data for the site |
 | `staking/api.py` | FastAPI API, documented at `/docs` |
+| `site/money.js` | converts the amounts into the chosen currency, and writes them |
 | `site/engine/` | the same work, done by the browser on the published site. `tests/test_engine.py` checks that both give the same figures |
 | `site/` | the site, in HTML, CSS and JavaScript, without any library; `core-sample.js` draws the 3D with WebGL |
 | `demo.py` | builds the demo wallets, measures the platforms and the validators |
@@ -111,7 +113,7 @@ To run the tests:
 - Solana, on the published site: the history starts ten days before your first visit, then grows each time you come back.
 - TRON: JustLend's sTRX token is compared, but not tracked yet.
 - Bitcoin: Babylon pays in BABY, another token. Stakelith shows the locked BTC, not these rewards.
-- Past earnings are converted into euros at the current price, not at the price of the day.
+- Past earnings are converted at the current price, not at the price of the day.
 - Future yields are estimates, not promises. Nothing here is investment advice.
 
 ## License
