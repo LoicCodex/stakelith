@@ -4,6 +4,7 @@ import { createCore, label } from "./core-sample.js";
 import { ask, fetchJson, fetchPlatforms, reference, store, stored } from "./data.js";
 import { createScatter, createChart } from "./charts.js";
 import { LOCALE, t, tElements, tMessage } from "./language.js";
+import { createMenu } from "./menu.js";
 import { axisMoney, convert, money, ready, shortMoney } from "./money.js";
 import { makeSortable } from "./reorder.js";
 import { createSettings } from "./sliders.js";
@@ -517,7 +518,7 @@ let selected = null;
 let settingsTouched = false;
 let capital = 0; // the amount shown, to keep the same value from one crypto to another
 let platforms = null; // loaded when looking at a crypto you don't own
-const other = $("other-crypto");
+let others = []; // the cryptos you don't own
 const simulationChart = createChart($("simulation-chart"), {
   title: () => t`Simulated rewards, restaked or withdrawn`, formatX: monthsAndYears, stepsX: [3, 6, 12, 24, 60], maskable: true,
   formatY: (n) => currency(n, UNITS[selected]), formatAxis: (n) => axisLabel(n, UNITS[selected]),
@@ -540,16 +541,26 @@ function offerCryptos(mine) {
     settingsTouched = false;
     prepareSimulation();
   });
-  const others = Object.keys(NAMES).filter((n) => !mine.has(n));
-  other.hidden = !others.length;
-  other.replaceChildren(el("option", { value: "" }, t`Other crypto`),
-    ...others.map((n) => el("option", { value: n }, n === "dollars" ? "USDT, USDC" : `${NAMES[n]} (${UNITS[n]})`)));
-  other.value = mine.has(selected) ? "" : selected;
+  others = Object.keys(NAMES).filter((n) => !mine.has(n));
+  $("other-crypto").hidden = !others.length;
+  nameOther();
 }
 
-other.addEventListener("change", async () => {
-  const network = other.value;
-  if (!network) return prepareSimulation();
+/** The button of the menu takes the name of the crypto we are looking at. */
+function nameOther() {
+  const looking = others.includes(selected);
+  $("other-crypto").textContent = looking ? NAMES[selected] : t`Other crypto`;
+  $("other-crypto").setAttribute("aria-pressed", looking);
+}
+
+createMenu($("other-crypto"), {
+  read: () => [others.map((n) => ({ value: n, code: UNITS[n], name: n === "dollars" ? "USDT, USDC" : NAMES[n] }))],
+  current: () => selected,
+  choose: lookAt,
+});
+
+/** A crypto you don't own: the same amount of money, at the rate of its biggest platform. */
+async function lookAt(network) {
   platforms ??= await fetchPlatforms().catch(() => null);
   const platform = platforms && reference(platforms, network);
   if (!platform) {
@@ -562,12 +573,13 @@ other.addEventListener("change", async () => {
   selected = network;
   settingsTouched = true; // the next sync must not bring you back to your own cryptos
   for (const b of $("currencies").children) b.setAttribute("aria-pressed", false);
+  nameOther();
   $("simulation-source").textContent = [
     t`Same amount of money, at the ${platform.name} rate.`,
     network === "dollars" ? t`A lending rate changes all the time.` : platform.measured ? "" : t`It is advertised, not measured.`,
   ].filter(Boolean).join(" ");
   simulateWith(Number.isFinite(principal) && principal ? principal : 100, platform.apy, 0);
-});
+}
 
 function simulateWith(principal, apy, commission) {
   createSettings($("settings"), { capital: principal, apy, monthlyDeposit: 0, years: 5 }, UNITS[selected], (values, touched) => {
