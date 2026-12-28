@@ -94,11 +94,12 @@ Checked on 16 validators at epoch 1125: less than 1% away from the rewards reall
 | `staking/sync.py`, `portfolio.py` | full sync, then preparation of the data for the site |
 | `staking/api.py` | FastAPI API, documented at `/docs` |
 | `site/money.js` | converts the amounts into the chosen currency, and writes them |
+| `site/menu.js` | the small lists with their search: currencies, languages, other cryptos |
 | `site/engine/` | the same work, done by the browser on the published site. `tests/test_engine.py` checks that both give the same figures |
 | `site/` | the site, in HTML, CSS and JavaScript, without any library; `core-sample.js` draws the 3D with WebGL |
 | `demo.py` | builds the demo wallets, measures the platforms and the validators |
 
-The whole site is written in English. `site/languages/` holds one file per translation: each English sentence is followed by its translated version. After changing a text, change it in these files too: the tests tell which ones need work. To add a language, create its file, then add it to `boot.js`, to `LOCALE` (`language.js`) and to the menu of the pages.
+The whole site is written in English. `site/languages/` holds one file per translation: each English sentence is followed by its translated version. After changing a text, change it in these files too: the tests tell which ones need work. To add a language, create its file, then add it to `boot.js` and to `LOCALES` (`language.js`).
 
 To run the tests:
 
