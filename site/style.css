@@ -139,11 +139,12 @@ button { padding: 0; border: 0; border-radius: 0; background: none; color: inher
 .bar nav a:is(:hover, [aria-current])::after { transform: none; }
 .bar nav a[aria-current] { font-weight: 600; }
 .preferences { display: flex; align-items: center; gap: .2rem; }
-/* The language in two letters. The real menu sits on top of it, invisible */
-.language { position: relative; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; font-weight: 500; font-size: .9375rem; text-transform: uppercase; }
-.language:hover { background: var(--sunken); }
-.language:has(:focus-visible) { outline: 3px solid var(--ton); }
-.language select { position: absolute; inset: 0; width: 100%; opacity: 0; font: 400 1rem/1.3 var(--body); color: var(--ink); background: var(--paper); cursor: pointer; }
+/* The currency and the language, in a few letters. The real menu sits on top of them, invisible */
+.short-menu { position: relative; display: grid; place-items: center; min-width: 2.2rem; height: 2.2rem; padding-inline: .35rem; font-weight: 500; font-size: .9375rem; text-transform: uppercase; }
+.short-menu:has(#currency) { min-width: 2.7rem; } /* its place is ready before its three letters */
+.short-menu:hover { background: var(--sunken); }
+.short-menu:has(:focus-visible) { outline: 3px solid var(--ton); }
+.short-menu select { position: absolute; inset: 0; width: 100%; opacity: 0; font: 400 1rem/1.3 var(--body); color: var(--ink); background: var(--paper); cursor: pointer; }
 /* The sun turns into a moon: its rays go in, and a shadow passes in front of the disk */
 .sun { fill: currentColor; stroke: none; }
 #crescent circle { fill: #000; stroke: none; transform: translate(9px, -9px); }
@@ -246,10 +247,10 @@ main > .overview { padding-block: 1rem 2.5rem; }
 .counter small { font: 400 .4em/1 var(--body); letter-spacing: 0; color: var(--muted); }
 .overview .counter { margin-top: .35rem; }
 .pace { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; margin-top: 1.8rem; border-block: 1.5px solid var(--ink); }
-.pace div { padding: .7rem 2rem .85rem 0; }
-.pace div + div { padding-left: 1.5rem; border-left: 1.5px solid var(--ink); }
+.pace div { padding: .7rem calc(2rem * var(--squeeze, 1)) .85rem 0; }
+.pace div + div { padding-left: calc(1.5rem * var(--squeeze, 1)); border-left: 1.5px solid var(--ink); }
 :is(.pace, .stats) dt { color: var(--muted); }
-.pace dd { white-space: nowrap; font-size: 1.4375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pace dd { white-space: nowrap; font-size: calc(1.4375rem * var(--squeeze, 1)); font-weight: 600; font-variant-numeric: tabular-nums; }
 .core-figure { display: grid; gap: .75rem; }
 .core-figure .core { height: clamp(360px, 38vw, 480px); }
 .core-figure .choices { justify-self: center; }
@@ -379,7 +380,7 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 26px; border: 1.5px
 input[type="range"]:hover::-webkit-slider-thumb { scale: 1.12; }
 input[type="range"]:active::-webkit-slider-thumb { scale: 1.3 1; }
 .result { font-size: 1.1875rem; max-width: 60ch; margin-top: .6rem; }
-.big-result { font: 400 clamp(2rem, 4.4vw, 3.5rem)/1.05 var(--heading); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.big-result { font: 400 calc(clamp(2rem, 4.4vw, 3.5rem) * var(--squeeze, 1))/1.05 var(--heading); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 
 .start { min-height: 70svh; display: grid; align-content: center; justify-items: start; gap: 1.4rem; padding-block: 3rem; }
 .stacking { display: grid; width: min(420px, 80vw); margin-top: 1.5rem; }
@@ -503,20 +504,28 @@ code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-siz
   #start-form > div { display: grid; }
   #start-form button { border-left: 1.5px solid var(--ink); border-top: 0; }
   fieldset { grid-template-columns: 1fr 1fr; }
-  .pace div { padding-right: .9rem; }
-  .pace div + div { padding-left: .9rem; }
+  .pace div { padding-right: calc(.9rem * var(--squeeze, 1)); }
+  .pace div + div { padding-left: calc(.9rem * var(--squeeze, 1)); }
   .pace dd { font-size: calc(1.1875rem * var(--squeeze, 1)); }
 }
 
 /* With a finger, a little more room is needed, and nothing is discovered on hover */
 @media (pointer: coarse) {
   .button, .choices button { min-height: 2.6rem; }
-  .icon, .language { width: 2.6rem; height: 2.6rem; }
+  .icon, .short-menu { min-width: 2.6rem; height: 2.6rem; }
   .band { height: 36px; }
   .handle:enabled::before, .remove { width: auto; min-width: 40px; }
 }
+/* On the narrowest phones, the header still fits on one line */
+@media (max-width: 400px) {
+  .preferences { gap: 0; }
+  .preferences > * { min-width: 2.3rem; padding-inline: .15rem; }
+}
+@media (max-width: 359px) {
+  .bar .brand { font-size: 0; }
+}
 @media (hover: none) {
-  .sync > div { display: flex; gap: .7rem; }
+  .sync > div { display: flex; flex-wrap: wrap; gap: 0 .7rem; }
   .sync span { transform: none !important; text-decoration: underline; text-underline-offset: .2em; }
   .sync #status { transform: none !important; }
   .sync:has(:disabled) span { display: none; }
