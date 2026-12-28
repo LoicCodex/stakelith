@@ -25,6 +25,7 @@ def site(browser="fr-FR", stored=None, language="fr", amount=1234.5678901, platf
 
 @pytest.mark.parametrize("browser, currency", [
     ("fr-FR", "EUR"), ("de", "EUR"), ("en-US", "USD"), ("en", "USD"), ("en-GB", "GBP"), ("fr-CH", "CHF"), ("fr-MA", "MAD"), ("ja", "JPY"),
+    ("de-LI", "CHF"), ("fr-SN", "XOF"), ("es-EC", "USD"),
 ])
 def test_at_first_the_currency_of_the_country(browser, currency):
     assert site(browser)["currency"] == currency
@@ -66,7 +67,13 @@ def test_in_english_the_symbol_comes_first():
 
 def test_the_menu_offers_every_published_rate():
     frequent, others = site(platforms=PUBLISHED)["menu"]
-    assert frequent[:2] == [["EUR", "Euro (EUR)"], ["USD", "Dollar des États-Unis (USD)"]] and len(frequent) == 8
-    codes = [code for code, _ in frequent + others]
+    assert [c["name"] for c in frequent[:2]] == ["Euro", "Dollar des États-Unis"] and len(frequent) == 8
+    codes = [c["code"] for c in frequent + others]
     assert len(codes) == len(set(codes)) and set(codes) == {"EUR", *PUBLISHED["exchange"]}
     assert len(codes) > 150 and all(rate > 0 for rate in PUBLISHED["exchange"].values())
+
+
+def test_a_country_finds_its_currency():
+    places = {c["code"]: c["places"] for group in site()["menu"] for c in group}
+    for currency, country in {"EUR": "France", "USD": "États-Unis", "GBP": "Royaume-Uni", "MAD": "Maroc", "XOF": "Sénégal"}.items():
+        assert country in places[currency]
