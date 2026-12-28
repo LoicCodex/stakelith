@@ -152,6 +152,7 @@ def test_same_values_and_same_tags(language):
 
 
 def test_the_menu_offers_these_languages():
-    codes = re.findall(r'<option value="(\w+)"', (SITE / "index.html").read_text(encoding="utf-8"))
+    locales = re.search(r"LOCALES = \{(.*?)\}", (SITE / "language.js").read_text(encoding="utf-8"))[1]
+    codes = re.findall(r"(\w+):", locales)
     assert codes[0] == "en" and set(codes[1:]) == set(LANGUAGES)
     assert re.search(r"languages = (\[.*?\])", (SITE / "boot.js").read_text(encoding="utf-8"))[1] == json.dumps(codes)
