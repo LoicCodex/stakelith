@@ -46,7 +46,7 @@ async function syncEverything() {
   const byNetwork = Map.groupBy(await wallets(),
     (w) => (ON_ETHEREUM.includes(w.network) && w.address.startsWith("0x") ? "tokens" : w.network));
   // The price server often makes us wait: the sync moves on without it
-  const prices = attempt("Euro prices", async () => database.save("prices", await euroPrices()));
+  const prices = attempt("Prices", async () => database.save("prices", await euroPrices()));
 
   const tasks = [["solana", "Solana", syncSolana], ["ton", "TON", syncTon], ["tokens", "Ethereum", syncTokens],
     ["bitcoin", "Bitcoin", syncBitcoin], ["tron", "TRON", syncTron],
@@ -56,7 +56,7 @@ async function syncEverything() {
   const errors = (await Promise.all(tasks)).filter(Boolean);
   const saveReport = () => database.save("sync", { date: Math.floor(now()), errors });
   await saveReport();
-  step = "Waiting for the euro price";
+  step = "Waiting for the prices";
   const error = await prices;
   if (error) errors.push(error);
   await saveReport();
