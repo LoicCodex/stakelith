@@ -1,5 +1,6 @@
 // Small functions shared by the whole site.
 import { LOCALE, t } from "./language.js";
+import { splitAmount } from "./money.js";
 
 export const DAY = 86400;
 export const YEAR = 365.25 * DAY;
@@ -20,9 +21,6 @@ const number = (options) => {
   const format = new Intl.NumberFormat(LOCALE, options);
   return (n) => format.format(n);
 };
-export const euros = number({ style: "currency", currency: "EUR" });
-export const shortEuros = number({ style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 2 });
-export const compactEuros = number({ style: "currency", currency: "EUR", notation: "compact", maximumSignificantDigits: 3 });
 export const short = number({ maximumFractionDigits: 2 });
 export const integer = number({ maximumFractionDigits: 0 });
 export const compact = number({ notation: "compact", maximumSignificantDigits: 3 });
@@ -36,24 +34,16 @@ export const precisePercent = number({ style: "percent", maximumFractionDigits: 
 export const currency = (n, unit) => `${Math.abs(n) < 1 && n ? precise(n) : decimals(n)}\u00a0${unit}`;
 /** The number on an axis: short, and in thousands as soon as it gets long. */
 export const axisLabel = (n, unit) => `${n < 1e4 ? short(n) : compact(n)}\u00a0${unit}`;
-export const axisEuros = (n) => (n < 1e5 ? shortEuros : compactEuros)(n);
 export const percent = (n) => (n == null ? t`Not known yet` : percent2(n));
 export const simplePercent = (n) => (n == null ? t`Not known` : shortPercent(n));
 
 // 12 345,6 in French, 12,345.6 in English: each language has its own separators
-const [, THOUSANDS, , DECIMAL] = new Intl.NumberFormat(LOCALE).formatToParts(12345.6).map((p) => p.value);
+const [, THOUSANDS] = new Intl.NumberFormat(LOCALE).formatToParts(12345.6).map((p) => p.value);
 
 /** Reads a number typed by hand. “1.200” is one thousand two hundred in German, and one point two in English. */
 export function parseNumber(text) {
   const thousands = new RegExp(`^[1-9]\\d{0,2}(\\${THOUSANDS}\\d{3})+(?!\\d)`);
   return Number(text.replace(/\s/g, "").replace(thousands, (n) => n.replaceAll(THOUSANDS, "")).replace(",", "."));
-}
-
-/** An amount in euros that never stops growing: down to the cents, then the next decimals apart. */
-export function splitAmount(amount, extraDecimals) {
-  const [integers, rest] = amount.toFixed(2 + extraDecimals).split(".");
-  const [start, tail] = [`${integer(integers)}${DECIMAL}${rest.slice(0, 2)}`, rest.slice(2)];
-  return euros(1).startsWith("€") ? [`€${start}`, tail] : [start, `${tail} €`]; // English puts the euro sign first
 }
 
 const date = (options) => (s) => new Date(s * 1000).toLocaleDateString(LOCALE, options);
@@ -178,6 +168,29 @@ export function countTo(element, value, format) {
 /** Changes a text only if it is different: otherwise the browser has nothing to redo. */
 export function write(element, text) {
   if (element.textContent !== text) element.textContent = text;
+}
+
+/** Shrinks a line of figures just enough for the screen: “IRR 41,046,077,600” is longer than “€18,910”. */
+export function fit(element) {
+  element.style.setProperty("--squeeze", 1);
+  element.style.setProperty("--squeeze", element.clientWidth / element.scrollWidth || 1);
+}
+
+/** Sets up a counter that never stops growing. Returns the function that writes an amount in it. */
+export function createCounter(element, extraDecimals) {
+  const [big, small] = [document.createTextNode(""), el("small")];
+  element.append(big, small);
+  addEventListener("resize", () => fit(element));
+  let shape = "";
+  return (amount) => {
+    const [start, tail] = amount == null ? ["…", ""] : splitAmount(amount, extraDecimals);
+    write(big, start);
+    write(small, tail);
+    // All the digits have the same width: there is something to measure only when their number changes
+    const newShape = (start + tail).replace(/\d/g, "0");
+    if (newShape !== shape) fit(element);
+    shape = newShape;
+  };
 }
 
 /**
