@@ -1,3 +1,4 @@
+"""Before each test: an empty database, and no way out to the real network."""
 import sys
 from pathlib import Path
 
