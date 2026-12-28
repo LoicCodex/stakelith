@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation: track your earnings and understand the calculations</title>
+  <meta name="description" content="Find your public address and understand every Stakelith calculation: compound yield, inflation, risk, ROI.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1b1d" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Documentation: track your earnings and understand the calculations">
+  <meta property="og:description" content="Find your public address and understand every Stakelith calculation: compound yield, inflation, risk, ROI.">
+  <meta property="og:image" content="https://loiccodex.github.io/stakelith/preview.jpg">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="boot.js"></script>
+  <script type="module" src="page.js"></script>
+  <script type="module" src="doc.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="./" translate="no"><svg viewBox="0 0 29 34" aria-hidden="true"><g stroke="#17181a" stroke-width="1.7" stroke-linejoin="round"><path fill="#d6336c" d="M1.0 22.5V28.5a10.5 4 0 0 0 21 0V22.5"/><ellipse fill="#d6336c" cx="11.5" cy="22.5" rx="10.5" ry="4"/><path fill="#ffd53d" d="M7.0 14V20.5a10.5 4 0 0 0 21 0V14"/><ellipse fill="#ffe587" cx="17.5" cy="14" rx="10.5" ry="4"/><path fill="#7a3fa0" d="M1.0 5.2V12a10.5 4 0 0 0 21 0V5.2"/><ellipse fill="#a06cc4" cx="11.5" cy="5.2" rx="10.5" ry="4"/></g></svg>Stakelith</a>
+      <nav id="navigation" aria-label="Main">
+        <a href="tracker.html">My staking</a>
+        <a href="platforms.html">Platforms</a>
+        <a href="doc.html" aria-current="page">Docs</a>
+      </nav>
+      <div class="preferences">
+        <label class="language"><span aria-hidden="true"></span>
+          <select id="language" aria-label="Language" autocomplete="off">
+            <option value="en" lang="en">English</option>
+            <option value="fr" lang="fr">Français</option>
+            <option value="es" lang="es">Español</option>
+            <option value="de" lang="de">Deutsch</option>
+            <option value="it" lang="it">Italiano</option>
+            <option value="pt" lang="pt">Português</option>
+          </select>
+        </label>
+        <button id="theme" type="button" class="icon"><svg viewBox="0 0 20 20" aria-hidden="true"><mask id="crescent"><path fill="#fff" d="M0 0h20v20H0z"/><circle cx="12.4" cy="8" r="3.7"/></mask><circle class="sun" cx="10" cy="10" r="4.2" mask="url(#crescent)"/><path class="rays" d="M10 1.2v2.6M10 16.2v2.6M1.2 10h2.6M16.2 10h2.6M3.8 3.8l1.8 1.8M14.4 14.4l1.8 1.8M3.8 16.2l1.8-1.8M14.4 5.6l1.8-1.8"/></svg></button>
+      </div>
+      <button id="menu" type="button" class="button quiet" aria-expanded="false" aria-controls="navigation">Menu</button>
+    </div>
+  </header>
+  <main>
+    <section class="page-header" style="--field: var(--field-blue); --pattern: var(--limestone)">
+      <h1>Docs</h1>
+      <p>Paste an address, that’s all. The rest of this page explains the calculations.</p>
+    </section>
+
+    <section class="book">
+      <nav class="contents" aria-label="Contents">
+        <a href="#address">Find your address</a>
+        <a href="#compound">Compound yield</a>
+        <a href="#real">Real yield</a>
+        <a href="#tokens">Staking tokens</a>
+        <a href="#trx-hype">TRX and HYPE</a>
+        <a href="#stablecoins">Stablecoins</a>
+        <a href="#validators">Ranking validators</a>
+        <a href="#platforms">Measuring a platform</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#troubleshooting">Troubleshooting</a>
+        <a href="#limits">Limits</a>
+        <a href="#install">Run it yourself</a>
+      </nav>
+
+      <div class="text">
+        <section id="address">
+          <h2>Find your public address</h2>
+          <p>It’s the address you give to someone who wants to send you crypto. In your wallet, it’s behind the “Receive” button. Anyone who knows it can see your balance, but can’t spend anything.</p>
+          <div class="scrollable">
+            <table>
+              <thead><tr><th scope="col">Network</th><th scope="col">It looks like</th><th scope="col">What Stakelith finds</th></tr></thead>
+              <tbody>
+                <tr><td translate="no">Solana</td><td>32 to 44 letters and digits</td><td>your stake accounts and every reward</td></tr>
+                <tr><td translate="no">TON</td><td><code>UQ…</code> or <code>EQ…</code></td><td>tsTON, stGRAM and hGRAM</td></tr>
+                <tr><td translate="no">Ethereum</td><td><code>0x…</code></td><td>eleven tokens, including stETH, rETH and weETH</td></tr>
+                <tr><td translate="no">Bitcoin</td><td><code>bc1…</code> or <code>0x…</code></td><td>BTC locked with Babylon, LBTC and eBTC</td></tr>
+                <tr><td translate="no">TRON</td><td><code>T…</code></td><td>your locked TRX, your votes and every reward claimed</td></tr>
+                <tr><td translate="no">Hyperliquid</td><td><code>0x…</code></td><td>your HYPE entrusted to a validator, and every reward</td></tr>
+                <tr><td>Stablecoins</td><td><code>0x…</code></td><td>dollars lent through Aave, Sky, Ethena and four others</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>One <code>0x</code> address can hold all of this: Stakelith looks everywhere and only shows what it finds.</p>
+          <p class="callout">Never paste your recovery phrase (12 or 24 words) or a private key, here or anywhere else. Nothing in Stakelith needs them.</p>
+        </section>
+
+        <section id="compound">
+          <h2>Compound yield</h2>
+          <p>On Solana, a reward lands with each epoch, about every 26 hours. It is added to your stake, and earns rewards in turn. If one epoch earns the rate <em>t</em> and there are <em>n</em> epochs per year:</p>
+          <p class="formula">yield = (1 + <em>t</em>)<sup><em>n</em></sup> − 1</p>
+          <p><em>n</em> is not fixed: Stakelith works it out from the speed of the network over the last hour. And <em>t</em> is the average of your last ten rewards, read on the blockchain.</p>
+          <div class="lab">
+            <h3>Try it yourself</h3>
+            <div id="lab-settings"></div>
+            <dl class="stats">
+              <div><dt>If you withdrew your rewards</dt><dd id="lab-simple"></dd></div>
+              <div><dt>If you let them work</dt><dd id="lab-compound"></dd></div>
+              <div><dt>Once inflation is removed</dt><dd id="lab-real"></dd></div>
+            </dl>
+          </div>
+          <p>The counter on the “My staking” page uses this yield to move forward between two rewards. It’s an estimate, brought back in line with the blockchain at each update.</p>
+        </section>
+
+        <section id="real">
+          <h2>Real yield</h2>
+          <p>The network creates new coins to pay the rewards, so the existing ones weigh a little less each day. To know whether your slice of the pie is growing, you have to remove that inflation:</p>
+          <p class="formula">real yield = (1 + yield) ÷ (1 + inflation) − 1</p>
+          <p>This number says nothing about the price of the crypto. It tells you whether you own a larger share of the network than a year ago.</p>
+        </section>
+
+        <section id="tokens">
+          <h2>Staking tokens</h2>
+          <p>With Tonstakers, Lido or Rocket Pool, you never see a reward land. You receive a token (tsTON, stETH, rETH), and its value is what rises. The platform’s contract says what a token is worth: Stakelith reads that rate day after day.</p>
+          <p>If the value grows like <em>e</em><sup><em>k·t</em></sup>, its logarithm is a straight line with slope <em>k</em>. We find it with the least squares method, over the last 30 days. In BTC, the gains are so small that it takes a year of data:</p>
+          <p class="formula">yield = <em>e</em><sup><em>k</em></sup> − 1</p>
+          <p>Before your first update, your past number of tokens is unknown: we assume it hasn’t changed. If you bought more in the meantime, enter your initial deposit to see your real gain.</p>
+        </section>
+
+        <section id="trx-hype">
+          <h2>TRX and HYPE</h2>
+          <p>On TRON, your votes entitle you to a share of what your representative earns. That share waits until you claim it. So the yield uses today’s rate, based on each representative’s votes and commission.</p>
+          <p>On Hyperliquid, rewards are added to your stake every day. The yield is the average of your last thirty days.</p>
+        </section>
+
+        <section id="stablecoins">
+          <h2>Stablecoins</h2>
+          <p>USDT and USDC can’t be staked. They are lent, and borrowers pay the interest. In return, Aave, Sky or Ethena give you a token whose value goes up, and Stakelith measures it like the others.</p>
+          <p>The rate follows demand: it can double or melt away in a week. Remember the dollar too, which moves against the euro.</p>
+        </section>
+
+        <section id="validators">
+          <h2>Ranking validators</h2>
+          <p>Your validator does the work for you and keeps a commission. Stakelith compares those with more than 100,000 SOL and a stable stake, in five ways:</p>
+          <ul>
+            <li><strong>Yield.</strong> Its vote credits divided by its stake, after commission. Since the Alpenglow upgrade of October 2026, one credit is worth one lamport earned for depositors. Checked on 16 validators: less than 1% away from the rewards actually paid.</li>
+            <li><strong>SOL in the pool.</strong> Everything depositors have entrusted to it.</li>
+            <li><strong>Users.</strong> Reading the million stake accounts would be too heavy. We count the depositors in 1 wallet out of 32, picked at random, then multiply. For 3,200 users shown, the true number is between 2,600 and 3,800, 19 times out of 20.</li>
+            <li><strong>Risk / yield.</strong> The average of its rewards, minus the margin due to luck: 2 standard deviations divided by the square root of the number of epochs. An irregular validator is penalized, even after a good month.</li>
+            <li><strong>ROI.</strong> The yield, plus the MEV bonus: what traders pay to get their transactions placed where they want, part of which Jito passes on to depositors.</li>
+          </ul>
+          <p>The risk rating adds up points: irregular rewards (1 to 3), missed blocks (1 or 2), less than 200,000 SOL held (1), and too much weight in the network (1). With zero points, the risk is low. From three points, it is high.</p>
+        </section>
+
+        <section id="platforms">
+          <h2>Measuring a platform</h2>
+          <p>The <a href="platforms.html">Platforms</a> page compares the token’s value today with its past value. The platform’s fees are therefore already taken out.</p>
+          <p>The “Measured over” column shows how much time separates the two readings. A single epoch is short: a gap of a few tenths can reverse the next day. When nothing can be measured, the page says “advertised”, and you have to take the platform’s word for it.</p>
+        </section>
+
+        <section id="privacy">
+          <h2>Privacy</h2>
+          <ul>
+            <li>Your addresses and history stay in this browser. Stakelith has no server: nobody can see them, not even us.</li>
+            <li>To read your rewards, your browser sends your address to the public server of its blockchain. The list is in the <a href="sources.html">sources</a>.</li>
+            <li>No account, no cookies, no visitor statistics.</li>
+            <li>The eye at the top of “My staking” covers your amounts with hatching before a screenshot.</li>
+          </ul>
+          <p>To erase everything, remove your wallets with their cross, or clear the site’s data in your browser. If you installed Stakelith, everything is in the <code>data/staking.db</code> file.</p>
+        </section>
+
+        <section id="troubleshooting">
+          <h2>Troubleshooting</h2>
+          <h3>My wallets are gone</h3>
+          <p>They stay in the browser where you added them. On another device, or in private browsing, paste your address again. Safari also erases a site’s data after seven days without a visit.</p>
+          <h3>“Too many requests”</h3>
+          <p>The public servers are free, so they are limited. Wait a few minutes, then click the small square at the top of “My staking”. Whatever has already been read is kept.</p>
+          <h3>My wallet shows zero</h3>
+          <p>First check the address and the network. After that, there are three common causes: your stake was just created and becomes active at the next epoch, your token isn’t supported yet, or your crypto sits with a platform such as Binance or Coinbase. In that last case, it is at the platform’s address, not yours.</p>
+          <h3>My wallet shows a different yield</h3>
+          <p>It often shows a promise or the network average. Stakelith shows what you actually received. The MEV bonus, paid separately, is not counted in your rewards.</p>
+        </section>
+
+        <section id="limits">
+          <h2>Limits</h2>
+          <ul>
+            <li>Solana: the server used by this site only has about the last ten days. Your history starts there and grows with each visit. The program <a href="#install">you can run yourself</a> goes back a year.</li>
+            <li>Solana: staking directly with a validator is tracked. Tokens such as JitoSOL are compared on the Platforms page, but not yet in “My staking”.</li>
+            <li>Bitcoin: Babylon pays its reward in another token, BABY. Stakelith shows your locked BTC, not those BABY.</li>
+            <li>TRON: JustLend’s sTRX token is compared on the Platforms page, but not tracked yet.</li>
+            <li>Past rewards are converted to euros at today’s price, not at the price on the day you received them.</li>
+            <li>The CSV file uses the same calculations. Check it before using it for your tax return.</li>
+            <li>Future yields are estimates. Also read about the <a href="legal.html#risks">risks of staking</a>.</li>
+          </ul>
+        </section>
+
+        <section id="install">
+          <h2>Run it yourself</h2>
+          <p>This is optional. The same site can run on your computer: it then finds a year of Solana rewards in one go, and your history is kept in a file of your own.</p>
+          <p>You need <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">Python</a> 3.11 or newer. On Windows, if the installer offers “Add python.exe to PATH”, tick the box. Then open PowerShell and paste these lines one by one:</p>
+          <pre tabindex="0"><code>git clone https://github.com/LoicCodex/stakelith
+cd stakelith
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python main.py</code></pre>
+          <p>The site opens by itself at <code>http://127.0.0.1:8000</code>. This address means your own computer: nobody else can see it. Keep the PowerShell window open, it is what runs the site.</p>
+          <ul>
+            <li>No Git? <a href="https://github.com/LoicCodex/stakelith/archive/refs/heads/main.zip">Download the project as a ZIP</a>, unzip it, and start at the third line from its folder.</li>
+            <li>On macOS or Linux, replace <code>.venv\Scripts\python</code> with <code>.venv/bin/python</code>.</li>
+            <li>After that, the last line is all you need.</li>
+            <li>“The program has stopped”: the PowerShell window was closed. Run the last line again, the page updates by itself.</li>
+          </ul>
+          <div class="scrollable">
+            <table>
+              <thead><tr><th scope="col">Command</th><th scope="col">Effect</th></tr></thead>
+              <tbody>
+                <tr><td><code>python main.py</code></td><td>opens the site and reads the blockchain if needed</td></tr>
+                <tr><td><code>python main.py --sync</code></td><td>reads the blockchain without opening the site</td></tr>
+                <tr><td><code>python main.py --port 8001</code></td><td>uses another port if 8000 is taken</td></tr>
+                <tr><td><code>git pull</code></td><td>installs the latest version, without touching your history</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      <a class="brand" href="./" translate="no"><svg viewBox="0 0 29 34" aria-hidden="true"><g stroke="#17181a" stroke-width="1.7" stroke-linejoin="round"><path fill="#d6336c" d="M1.0 22.5V28.5a10.5 4 0 0 0 21 0V22.5"/><ellipse fill="#d6336c" cx="11.5" cy="22.5" rx="10.5" ry="4"/><path fill="#ffd53d" d="M7.0 14V20.5a10.5 4 0 0 0 21 0V14"/><ellipse fill="#ffe587" cx="17.5" cy="14" rx="10.5" ry="4"/><path fill="#7a3fa0" d="M1.0 5.2V12a10.5 4 0 0 0 21 0V5.2"/><ellipse fill="#a06cc4" cx="11.5" cy="5.2" rx="10.5" ry="4"/></g></svg>Stakelith</a>
+      <p>Open source, free, and read-only.</p>
+    </div>
+    <div>
+      <h2>The site</h2>
+      <ul>
+        <li><a href="tracker.html">My staking</a></li>
+        <li><a href="platforms.html">Platforms</a></li>
+        <li><a href="tracker.html?demo">Demo</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Learn</h2>
+      <ul>
+        <li><a href="doc.html">Docs</a></li>
+        <li><a href="sources.html">Sources</a></li>
+        <li><a href="legal.html#risks">Staking risks</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>The project</h2>
+      <ul>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="https://github.com/LoicCodex/stakelith">Source code</a></li>
+        <li><a href="legal.html">Legal notice</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
