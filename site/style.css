@@ -139,12 +139,11 @@ button { padding: 0; border: 0; border-radius: 0; background: none; color: inher
 .bar nav a:is(:hover, [aria-current])::after { transform: none; }
 .bar nav a[aria-current] { font-weight: 600; }
 .preferences { display: flex; align-items: center; gap: .2rem; }
-/* The currency and the language, in a few letters. The real menu sits on top of them, invisible */
-.short-menu { position: relative; display: grid; place-items: center; min-width: 2.2rem; height: 2.2rem; padding-inline: .35rem; font-weight: 500; font-size: .9375rem; text-transform: uppercase; }
-.short-menu:has(#currency) { min-width: 2.7rem; } /* its place is ready before its three letters */
+/* The currency and the language, in a few letters. Their list opens under the header */
+.short-menu { display: grid; place-items: center; min-width: 2.2rem; height: 2.2rem; padding-inline: .35rem; font-weight: 500; font-size: .9375rem; text-transform: uppercase; }
+#currency { min-width: 2.7rem; } /* its place is ready before its three letters */
 .short-menu:hover { background: var(--sunken); }
-.short-menu:has(:focus-visible) { outline: 3px solid var(--ton); }
-.short-menu select { position: absolute; inset: 0; width: 100%; opacity: 0; font: 400 1rem/1.3 var(--body); color: var(--ink); background: var(--paper); cursor: pointer; }
+.short-menu[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
 /* The sun turns into a moon: its rays go in, and a shadow passes in front of the disk */
 .sun { fill: currentColor; stroke: none; }
 #crescent circle { fill: #000; stroke: none; transform: translate(9px, -9px); }
@@ -153,6 +152,27 @@ button { padding: 0; border: 0; border-radius: 0; background: none; color: inher
 }
 :root[data-theme="dark"] { .sun { transform: scale(1.75); } .rays { transform: scale(.2) rotate(60deg); opacity: 0; } #crescent circle { transform: none; } }
 #menu { display: none; }
+
+/* The lists that open under a button, like a drawer */
+.menu { inset: auto; top: var(--top); left: var(--side); flex-direction: column; width: var(--width, 18rem); max-width: calc(100vw - 2.5rem); max-height: min(27rem, 100dvh - 5rem); margin: -1.5px 0 0; padding: 0; overflow: hidden; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
+.menu:popover-open { display: flex; }
+.currencies .menu { position: absolute; --width: 15rem; }
+.site-header .menu { left: auto; right: var(--side); }
+#language + .menu { --width: 11rem; }
+.menu input[role] { flex: none; padding: .7rem .9rem; border-width: 0 0 1.5px; outline: 0; }
+.menu ul { list-style: none; overflow: auto; overscroll-behavior: contain; padding-block: .4rem; scroll-padding-block: .4rem; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; outline: 0; }
+.menu ul:empty { display: none; }
+.menu li { position: relative; display: grid; grid-template-columns: 3.1rem minmax(0, 1fr); padding: .4rem .9rem; font-size: .9375rem; line-height: 1.35; cursor: pointer; }
+.menu li b { font-weight: 600; text-transform: uppercase; }
+.menu li span { color: var(--muted); }
+.menu li[data-active] { background: var(--sunken); }
+.menu li[data-active] span { color: inherit; }
+.menu li[aria-selected="true"] { background: var(--yellow); color: var(--black); }
+.menu li[aria-selected="true"] span { color: inherit; }
+/* A line between the most frequent choices and the others */
+.menu li.first:not(:first-child) { margin-top: .8rem; }
+.menu li.first:not(:first-child)::before { content: ""; position: absolute; inset: calc(-.4rem - .75px) 0 auto; height: 1.5px; background: var(--ink); }
+.menu p { padding: .8rem .9rem; color: var(--muted); }
 
 footer { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1fr; gap: 2rem 2.5rem; padding-block: 2.5rem 3rem; border-top: 1.5px solid #45464a; background: var(--black); color: #f2efe8; }
 footer .brand { width: fit-content; margin-bottom: .8rem; }
@@ -360,9 +380,10 @@ li .rank { color: var(--muted); }
 .subsection { margin-top: 3rem; }
 
 .currencies { display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem; }
-.currencies select { padding: .38rem .6rem; border: 1.5px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); font: 500 .9375rem/1.2 var(--body); cursor: pointer; }
-.currencies select:hover { background: var(--sunken); }
-.currencies select:has(option:checked:not([value=""])) { background: var(--ink); color: var(--paper); }
+#other-crypto { padding: .38rem .7rem; border: 1.5px solid var(--ink); font: 500 .9375rem/1.2 var(--body); }
+#other-crypto::after { content: ""; display: inline-block; width: .4rem; height: .4rem; margin: 0 .1rem .16rem .6rem; border: solid; border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+#other-crypto:hover { background: var(--sunken); }
+#other-crypto:is([aria-pressed="true"], [aria-expanded="true"]) { background: var(--ink); color: var(--paper); }
 #simulation-source { margin-top: .6rem; }
 #simulation-source:empty { display: none; }
 .simulation { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 2rem 4rem; margin-top: 2rem; }
@@ -507,6 +528,8 @@ code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-siz
   .pace div { padding-right: calc(.9rem * var(--squeeze, 1)); }
   .pace div + div { padding-left: calc(.9rem * var(--squeeze, 1)); }
   .pace dd { font-size: calc(1.1875rem * var(--squeeze, 1)); }
+  .site-header .menu:popover-open { inset-inline: 0; width: auto; max-width: none; border-inline: 0; }
+  .site-header .menu :is(input, li, p) { padding-inline: 1.25rem; } /* lined up with the page */
 }
 
 /* With a finger, a little more room is needed, and nothing is discovered on hover */
@@ -515,11 +538,12 @@ code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-siz
   .icon, .short-menu { min-width: 2.6rem; height: 2.6rem; }
   .band { height: 36px; }
   .handle:enabled::before, .remove { width: auto; min-width: 40px; }
+  .menu li { padding-block: .65rem; }
 }
 /* On the narrowest phones, the header still fits on one line */
 @media (max-width: 400px) {
   .preferences { gap: 0; }
-  .preferences > * { min-width: 2.3rem; padding-inline: .15rem; }
+  .preferences > button { min-width: 2.3rem; padding-inline: .15rem; }
 }
 @media (max-width: 359px) {
   .bar .brand { font-size: 0; }
@@ -542,6 +566,17 @@ code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-siz
   .sun, .rays, #crescent circle { transition: transform .45s var(--ease), opacity .25s; }
   .brand g > * { transition: transform .35s var(--ease); }
   .bar nav a::after { transition: transform .25s var(--ease); }
+  /* The drawer slides out from under the header, and its rows follow a little later */
+  .menu { clip-path: inset(0 0 100%); transition: clip-path .26s var(--ease), overlay .26s allow-discrete, display .26s allow-discrete; }
+  .menu ul { translate: 0 -1.2rem; transition: translate .38s var(--ease); }
+  .menu li span { transition: translate .18s var(--ease); }
+  .menu li[data-active]:not([aria-selected="true"]) span { translate: .2rem; }
+  .menu:popover-open { clip-path: inset(0); }
+  .menu:popover-open ul { translate: 0; }
+  @starting-style {
+    .menu:popover-open { clip-path: inset(0 0 100%); }
+    .menu:popover-open ul { translate: 0 -1.2rem; }
+  }
   .sync button { transition: rotate .25s var(--ease), scale .25s var(--ease); }
   .sync button.running { animation: spin 1.1s cubic-bezier(.6, 0, .4, 1) infinite; }
   .sync > div > * { transition: transform .25s var(--ease); }
