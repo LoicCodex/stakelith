@@ -1,10 +1,18 @@
 // The money: every amount is shown in the currency of your country at first, then in the one you choose.
 // The prices arrive in euros. They are converted here, once, and all the amounts follow.
 import { fetchPlatforms, store, stored } from "./data.js";
-import { LOCALE } from "./language.js";
+import { LOCALE, capitalize } from "./language.js";
 
 const KEY = "stakelith:currency";
 const FREQUENT = ["EUR", "USD", "GBP", "CHF", "CAD", "AUD", "JPY", "CNY"];
+// The countries that share a currency. The code of the others starts with the one of their country, like JPY
+const SHARED = {
+  EUR: "AD AT BE BG CY DE EE ES FI FR GR HR IE IT LT LU LV MC ME MT NL PT SI SK SM VA XK", USD: "EC FM MH PR PW SV TL",
+  XOF: "BF BJ CI GW ML NE SN TG", XAF: "CF CG CM GA GQ TD", XCD: "AG DM GD KN LC VC", XCG: "CW SX", XPF: "NC PF WF",
+  AUD: "KI NR TV", CHF: "LI", DKK: "FO GL", GBP: "GG IM JE", ILS: "PS", MAD: "EH", NZD: "CK NU",
+};
+const NICKNAMES = { USD: "USA", GBP: "UK" };
+const countriesOf = (currency) => [...(SHARED[currency]?.split(" ") ?? []), currency.slice(0, 2)];
 
 let rates = { EUR: 1 }; // {currency: what one euro is worth}
 let current, formats;
@@ -14,7 +22,7 @@ use("EUR");
 export const currentCurrency = () => current;
 
 function use(currency) {
-  current = currency in rates ? currency : "EUR"; // no rate for it, or a country of the euro area
+  current = currency in rates ? currency : "EUR"; // without its rate, the amounts stay in euros
   const style = { style: "currency", currency: current, currencyDisplay: "narrowSymbol" };
   const usual = new Intl.NumberFormat(LOCALE, style);
   const symbol = usual.formatToParts(0).find((p) => p.type === "currency").value;
@@ -30,10 +38,9 @@ function use(currency) {
   };
 }
 
-/** The currency of your country: its code starts with the one of the country, like USD in the US. */
 function ofYourCountry() {
   const { region } = new Intl.Locale(navigator.language).maximize();
-  return Object.keys(rates).find((currency) => currency.startsWith(region));
+  return [...Object.keys(SHARED), ...Object.keys(rates)].find((currency) => countriesOf(currency).includes(region));
 }
 
 const loading = fetchPlatforms().then(({ exchange }) => {
@@ -44,17 +51,18 @@ const loading = fetchPlatforms().then(({ exchange }) => {
 /** To wait for before showing an amount. In euros, there is no rate to wait for. */
 export const ready = stored(KEY) === "EUR" ? Promise.resolve() : loading;
 
-/** The currencies on offer, as [code, name]: the most frequent ones, then all the others. */
-export async function listCurrencies() {
-  await loading;
-  const names = new Intl.DisplayNames(LOCALE, { type: "currency", fallback: "none" });
-  const withName = (currency) => {
-    const name = names.of(currency); // the browser may not know the latest ones yet
-    return [currency, name ? `${name[0].toLocaleUpperCase(LOCALE)}${name.slice(1)} (${currency})` : currency];
+/** The choices of the menu: the most frequent currencies, then all the others. Their countries help to find them. */
+export function listCurrencies() {
+  const [names, countries] = ["currency", "region"].map((type) => new Intl.DisplayNames(LOCALE, { type, fallback: "none" }));
+  const describe = (currency) => {
+    const places = countriesOf(currency).map((country) => countries.of(country));
+    // The browser may not know the name of the latest ones yet: their country will do
+    return { value: currency, code: currency, name: capitalize(names.of(currency) ?? places[0]),
+      nickname: NICKNAMES[currency], places: places.join(" ") };
   };
-  const others = Object.keys(rates).filter((currency) => !FREQUENT.includes(currency)).map(withName);
-  return [FREQUENT.filter((currency) => currency in rates).map(withName),
-    others.sort(([, a], [, b]) => a.localeCompare(b, LOCALE))];
+  const others = Object.keys(rates).filter((currency) => !FREQUENT.includes(currency)).map(describe);
+  return [FREQUENT.filter((currency) => currency in rates).map(describe),
+    others.sort((a, b) => a.name.localeCompare(b.name, LOCALE))];
 }
 
 /** The pages listen to the “currency” event, to write their amounts again. */
