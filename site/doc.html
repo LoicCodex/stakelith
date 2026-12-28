@@ -25,7 +25,10 @@
         <a href="doc.html" aria-current="page">Docs</a>
       </nav>
       <div class="preferences">
-        <label class="language"><span aria-hidden="true"></span>
+        <label class="short-menu"><span aria-hidden="true"></span>
+          <select id="currency" aria-label="Currency" autocomplete="off"></select>
+        </label>
+        <label class="short-menu"><span aria-hidden="true"></span>
           <select id="language" aria-label="Language" autocomplete="off">
             <option value="en" lang="en">English</option>
             <option value="fr" lang="fr">Français</option>
@@ -125,7 +128,7 @@
         <section id="stablecoins">
           <h2>Stablecoins</h2>
           <p>USDT and USDC can’t be staked. They are lent, and borrowers pay the interest. In return, Aave, Sky or Ethena give you a token whose value goes up, and Stakelith measures it like the others.</p>
-          <p>The rate follows demand: it can double or melt away in a week. Remember the dollar too, which moves against the euro.</p>
+          <p>The rate follows demand: it can double or melt away in a week. Remember the dollar too, which moves against the other currencies.</p>
         </section>
 
         <section id="validators">
@@ -177,7 +180,7 @@
             <li>Solana: staking directly with a validator is tracked. Tokens such as JitoSOL are compared on the Platforms page, but not yet in “My staking”.</li>
             <li>Bitcoin: Babylon pays its reward in another token, BABY. Stakelith shows your locked BTC, not those BABY.</li>
             <li>TRON: JustLend’s sTRX token is compared on the Platforms page, but not tracked yet.</li>
-            <li>Past rewards are converted to euros at today’s price, not at the price on the day you received them.</li>
+            <li>Past rewards are converted at today’s price, not at the price on the day you received them.</li>
             <li>The CSV file uses the same calculations. Check it before using it for your tax return.</li>
             <li>Future yields are estimates. Also read about the <a href="legal.html#risks">risks of staking</a>.</li>
           </ul>
