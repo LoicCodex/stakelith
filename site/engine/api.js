@@ -17,6 +17,7 @@ const file = async (name) => (await fetch(name)).json();
 
 /**
  * What the site measures every morning: the names of the validators, and prices to use until the current ones arrive.
+ * They are in euros, like everywhere in this folder: money.js converts them into your currency.
  */
 let published = null;
 const fetchPublished = () => published ??= Promise.all([file("names.json"), file("platforms.json")])
