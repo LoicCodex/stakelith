@@ -1,0 +1,50 @@
+# Checks the code, measures the platforms and the validators, then publishes the site/ folder on GitHub Pages.
+# Every morning too, so that the yields on display stay fresh.
+name: Site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: python -m pytest -q
+
+      # Keeps the rates from one day to the next: their change is what gives the yield
+      - uses: actions/cache@v6
+        with:
+          path: data
+          key: rates-${{ github.run_id }}
+          restore-keys: rates-
+      # In the morning, if a service does not answer, the figures of the day before stay online
+      - run: python demo.py --measures
+        continue-on-error: ${{ github.event_name != 'schedule' }}
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: pages
+        uses: actions/deploy-pages@v5
