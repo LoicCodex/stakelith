@@ -4,11 +4,12 @@ import { createCore, label } from "./core-sample.js";
 import { fetchJson, fetchPlatforms, fetchValidators, reference } from "./data.js";
 import { createChart } from "./charts.js";
 import { t, tMessage } from "./language.js";
+import { convert, money, ready } from "./money.js";
 import { createSettings } from "./sliders.js";
 import { createSummary } from "./summary.js";
 import { simulate, estimatedValue } from "./simulation.js";
 import {
-  NAMES, UNITS, calm, choiceGroup, countTo, fullDate, splitAmount, duration, write, el, euros, monthsAndYears,
+  NAMES, UNITS, calm, choiceGroup, countTo, createCounter, fullDate, duration, write, monthsAndYears,
   axisLabel, currency, percent, reorderRows,
 } from "./tools.js";
 import { search, criteriaOf, validatorRow, rankBy } from "./validators.js";
@@ -65,18 +66,19 @@ function showInflation() {
 
 function showDemo({ wallets, prices }) {
   const summary = createSummary({ container: $("demo-core"), tabs: $("demo-tabs"), legend: $("demo-caption") });
-  summary.show(wallets.map((w) => ({ ...w, name: tMessage(w.name) })), (w) => prices[w.currency]);
+  const show = () => {
+    const converted = convert(prices);
+    summary.show(wallets.map((w) => ({ ...w, name: tMessage(w.name) })), (w) => converted[w.currency]);
+  };
+  show();
+  addEventListener("currency", show);
   addEventListener("scroll", () => summary.turn(-.5 - scrollY / 500), { passive: true });
 
   const origin = now();
   const apy = reference(data, "solana")?.apy ?? .05;
-  const [big, small] = [document.createTextNode(""), el("small")];
-  $("demo-counter").append(big, small);
+  const count = createCounter($("demo-counter"), 5);
   whileVisible($("demo-counter"), () => {
-    const value = estimatedValue(100 * (data.prices.SOL ?? 0), apy, now() - origin);
-    const [start, tail] = splitAmount(value, 5);
-    write(big, start);
-    write(small, tail);
+    count(estimatedValue(100 * (convert(data.prices).SOL ?? 0), apy, now() - origin));
   }, calm ? 1000 : 200);
 }
 
@@ -116,13 +118,17 @@ function prepareSimulation(crypto) {
   createSettings($("settings"), { capital: CAPITAL[crypto], apy, monthlyDeposit: 0, years: 5 }, UNITS[crypto], showSimulation);
 }
 
+let settings = null; // the last ones, to write the amounts again in another currency
+addEventListener("currency", () => showSimulation(settings));
+
 function showSimulation(values) {
+  settings = values;
   const r = simulate({ ...values, grossApy: values.apy, commission: 0 });
   const unit = UNITS[selected];
-  const price = data?.prices[unit];
+  const price = data && convert(data.prices)[unit];
   countTo($("result-gains"), r.gains, (n) => `+${currency(n, unit)}`);
   $("result-text").textContent = [
-    price ? t`${euros(r.gains * price)} at today’s price.` : "",
+    price ? t`${money(r.gains * price)} at today’s price.` : "",
     t`${currency(r.gains - r.withdrawnGains, unit)} come from compound interest.`,
   ].join(" ");
   curve.show([
@@ -146,7 +152,7 @@ function showEpoch() {
 choiceGroup($("currencies"), Object.entries(UNITS), selected, prepareSimulation);
 prepareSimulation(selected);
 try {
-  data = await fetchPlatforms();
+  [data] = await Promise.all([fetchPlatforms(), ready]);
   showCore();
   prepareSimulation(selected);
   if (data.solana) {
