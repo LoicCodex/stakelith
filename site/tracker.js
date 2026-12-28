@@ -1,16 +1,17 @@
 // The dashboard: what your wallets earn.
 import { connectStartForm, saveWallet, isSecret, networkOf } from "./address.js";
 import { createCore, label } from "./core-sample.js";
-import { ask, fetchJson, fetchPlatforms, reference } from "./data.js";
+import { ask, fetchJson, fetchPlatforms, reference, store, stored } from "./data.js";
 import { createScatter, createChart } from "./charts.js";
 import { LOCALE, t, tElements, tMessage } from "./language.js";
+import { axisMoney, convert, money, ready, shortMoney } from "./money.js";
 import { makeSortable } from "./reorder.js";
 import { createSettings } from "./sliders.js";
 import { progress, createSummary, nameOf } from "./summary.js";
 import { simulate, estimatedValue } from "./simulation.js";
 import {
-  YEAR, EASE, DAY, NAMES, UNITS, calm, choiceGroup, countTo, shortDate, longDate, splitAmount, duration, write, el, integer,
-  euros, axisLabel, axisEuros, parseNumber, monthsAndYears, currency, percent, simplePercent, reorderRows, table,
+  YEAR, EASE, DAY, NAMES, UNITS, calm, choiceGroup, countTo, createCounter, fit, shortDate, longDate, duration, write, el, integer,
+  axisLabel, parseNumber, monthsAndYears, currency, percent, simplePercent, reorderRows, table,
 } from "./tools.js";
 import { CRITERIA, search, criteriaOf, validatorRow, rankBy, reasonsOf } from "./validators.js";
 
@@ -19,6 +20,7 @@ const now = () => Date.now() / 1000;
 
 let demo = new URLSearchParams(location.search).has("demo");
 let state = null;
+let prices = {}; // in the chosen currency
 let validators = { epoch: null, list: [] };
 
 $("stacking").append(...["ton", "solana", "ethereum", "ton", "bitcoin", "solana"].map((crypto, n) => el("i", { "data-crypto": crypto, "--n": n })));
@@ -28,14 +30,14 @@ $("stacking").append(...["ton", "solana", "ethereum", "ton", "bitcoin", "solana"
 async function load() {
   if (!demo) {
     try {
-      const [e, v] = await Promise.all([ask("state"), ask("validators")]);
+      const [e, v] = await Promise.all([ask("state"), ask("validators"), ready]);
       return { state: e, validators: v };
     } catch (error) {
       if (error.status !== 404) throw error;
       demo = true; // the pages are open without the Python program: we show the demo
     }
   }
-  const [e, v] = await Promise.all([fetchJson("demo.json"), fetchJson("validators.json")]);
+  const [e, v] = await Promise.all([fetchJson("demo.json"), fetchJson("validators.json"), ready]);
   rejuvenate(e);
   entrust(e.wallets, v.list);
   return { state: e, validators: v };
@@ -114,7 +116,8 @@ function render() {
   if (empty || waiting) return;
 
   // During a sync, this function runs every second: we only redraw what has changed
-  const { wallets, prices, solana } = state;
+  const { wallets, solana } = state;
+  prices = convert(state.prices);
   tick();
   if (hasChanged("pace", [prices, wallets.map((w) => [w.value, w.apy])])) renderPace();
   if (hasChanged("core", [solana?.epoch, state.running, prices, wallets.map((w) => [w.id, w.name, w.value, w.gains.length])])) renderCore();
@@ -132,6 +135,13 @@ function hasChanged(name, data) {
   fingerprints.set(name, fingerprint);
   return true;
 }
+
+// Another currency: everything is written again, even if one is worth exactly the same as the other
+addEventListener("currency", () => {
+  fingerprints.clear();
+  shownValue = null; // it is the same value: the counter has nowhere to roll to
+  if (state) render();
+});
 
 let emptyCore = null;
 /** As long as no address is tracked: a core of what the site can read. */
@@ -167,32 +177,27 @@ function heartbeat() {
   if (!calm && !document.hidden) square.animate([{ transform: "scale(1.45)" }, { transform: "none" }], { duration: 420, easing: EASE });
 }
 
-const priceOf = (w) => state.prices[w.currency] ?? 0;
+const priceOf = (w) => prices[w.currency] ?? 0;
 /**
- * During the very first sync, the price sometimes comes after the rewards: we don't show “€0” while waiting for it.
+ * During the very first sync, the price sometimes comes after the rewards: we don't show “0” while waiting for it.
  */
 const pricesKnown = () => state.wallets.every((w) => !w.value || priceOf(w));
-const totalEuros = (f) => state.wallets.reduce((sum, w) => sum + f(w) * priceOf(w), 0);
+const inTotal = (f) => state.wallets.reduce((sum, w) => sum + f(w) * priceOf(w), 0);
 
-const [big, small] = [document.createTextNode(""), el("small")];
-$("counter").append(big, small);
+const count = createCounter($("counter"), 4); // a cent takes hours to fall: we also show the next decimals
 let counterVisible = true;
 new IntersectionObserver(([e]) => { counterVisible = e.isIntersecting; }).observe($("counter"));
 
 let shownValue = null;
 function tick() {
   if (!state?.wallets.length || !counterVisible || document.hidden) return;
-  if (!pricesKnown()) return write(big, "…");
+  if (!pricesKnown()) return count(null);
   const moment = now();
   const elapsed = moment - (state.sync.date ?? moment);
-  const value = totalEuros((w) => estimatedValue(w.value, w.apy, elapsed));
+  const value = inTotal((w) => estimatedValue(w.value, w.apy, elapsed));
   // When a sync changes the value, the counter rolls to it instead of jumping
   shownValue = shownValue === null || calm || Math.abs(value - shownValue) < 1e-4 ? value : shownValue + (value - shownValue) * .4;
-  // A cent takes hours to fall: we also show the next decimals
-  const [start, tail] = splitAmount(shownValue, 4);
-  write(big, start);
-  write(small, tail);
-  $("counter").style.setProperty("--squeeze", Math.min(1, 10 / start.length)); // beyond a million, it shrinks
+  count(shownValue);
 }
 
 const pace = [[t`Per day`, DAY / YEAR], [t`Per month`, 1 / 12], [t`Per year`, 1]].map(([name, share]) => {
@@ -202,14 +207,14 @@ const pace = [[t`Per day`, DAY / YEAR], [t`Per month`, 1 / 12], [t`Per year`, 1]
 });
 
 function renderPace() {
-  const perYear = totalEuros((w) => w.value * (w.apy ?? 0));
-  const length = pace.reduce((total, { share }) => total + euros(perYear * share).length, 0);
-  $("pace").style.setProperty("--squeeze", Math.min(1, 22 / length)); // so that all three fit on a phone
-  for (const { share, value } of pace) {
-    if (pricesKnown()) countTo(value, perYear * share, (n) => `≈ ${euros(n)}`);
-    else write(value, "…");
-  }
+  const perYear = inTotal((w) => w.value * (w.apy ?? 0));
+  const text = (n) => (pricesKnown() ? `≈ ${shortMoney(n)}` : "…");
+  // All three must fit on a phone: we measure the final amounts, then they roll from the previous ones
+  for (const { share, value } of pace) write(value, text(perYear * share));
+  fit($("pace"));
+  if (pricesKnown()) for (const { share, value } of pace) countTo(value, perYear * share, text);
 }
+addEventListener("resize", () => { fit($("pace")); fit($("total-gains")); });
 
 // --- The core: everything you are staking, then the rewards of each crypto ---------------------------
 
@@ -235,7 +240,7 @@ function renderEpoch() {
 let days = 30;
 const PERIODS = [[7, t`7 days`], [30, t`30 days`], [90, t`90 days`], [365, t`1 year`]];
 const gainsChart = createChart($("gains-chart"), {
-  title: () => t`Cumulative rewards over ${days} days, in euros`, formatX: shortDate, formatY: euros, formatAxis: axisEuros,
+  title: () => t`Cumulative rewards over ${days} days`, formatX: shortDate, formatY: money, formatAxis: axisMoney,
   stepsX: [DAY, 2 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 61 * DAY, 91 * DAY], maskable: true, stacked: true,
 });
 choiceGroup($("periods"), PERIODS, days, (value) => { days = value; renderGains(); });
@@ -262,7 +267,11 @@ function renderGains() {
     .map((s) => t`The ${s.name} history starts on ${longDate(s.points[0][0])}.`).join(" ");
   $("total-gains").hidden = !pricesKnown();
   gainsChart.show(pricesKnown() ? series : []);
-  countTo($("total-gains"), series.reduce((sum, s) => sum + (s.points.at(-1)?.[1] ?? 0), 0), (n) => `+${euros(n)}`);
+  const total = series.reduce((sum, s) => sum + (s.points.at(-1)?.[1] ?? 0), 0);
+  const text = (n) => `+${money(n)}`;
+  write($("total-gains"), text(total));
+  fit($("total-gains"));
+  countTo($("total-gains"), total, text);
 }
 
 /** A table for Excel: one line per reward, in the currency received. */
@@ -299,7 +308,7 @@ function stat(w, name, value, format, precision, maskable) {
 
 function statsFor(w) {
   const inCurrency = (n) => currency(n, w.currency);
-  const stats = [stat(w, t`Value`, w.value, inCurrency, priceOf(w) ? euros(w.value * priceOf(w)) : t`waiting for the price`, true)];
+  const stats = [stat(w, t`Value`, w.value, inCurrency, priceOf(w) ? money(w.value * priceOf(w)) : t`waiting for the price`, true)];
   const last = w.gains.at(-1);
   if (w.total_gain != null) {
     stats.push(stat(w, t`Gain since the start`, w.total_gain, (n) => `${n >= 0 ? "+" : ""}${inCurrency(n)}`,
@@ -313,7 +322,7 @@ function statsFor(w) {
   } else if (w.apy != null) {
     stats.push(stat(w, t`Annual yield`, w.apy, percent, w.days ? t`over ${w.days} days` : t`at today’s rate`));
   }
-  if (w.claimable) stats.push(stat(w, t`To claim`, w.claimable, (n) => `+${inCurrency(n)}`, priceOf(w) ? euros(w.claimable * priceOf(w)) : "", true));
+  if (w.claimable) stats.push(stat(w, t`To claim`, w.claimable, (n) => `+${inCurrency(n)}`, priceOf(w) ? money(w.claimable * priceOf(w)) : "", true));
   return stats;
 }
 
@@ -388,7 +397,7 @@ const dragging = makeSortable(list, async (moved) => {
 });
 
 function renderWallets() {
-  const { wallets, prices, running } = state;
+  const { wallets, running } = state;
   const present = new Set(wallets.map((w) => w.id));
   for (const id of cards.keys()) if (!present.has(id)) { cards.get(id).remove(); cards.delete(id); }
   for (const w of wallets) {
@@ -506,7 +515,7 @@ $("more-validators").addEventListener("click", () => { visibleCount += 20; rankA
 
 let selected = null;
 let settingsTouched = false;
-let capital = 0; // the amount shown, to keep the same value in euros from one crypto to another
+let capital = 0; // the amount shown, to keep the same value from one crypto to another
 let platforms = null; // loaded when looking at a crypto you don't own
 const other = $("other-crypto");
 const simulationChart = createChart($("simulation-chart"), {
@@ -554,7 +563,7 @@ other.addEventListener("change", async () => {
   settingsTouched = true; // the next sync must not bring you back to your own cryptos
   for (const b of $("currencies").children) b.setAttribute("aria-pressed", false);
   $("simulation-source").textContent = [
-    t`Same amount in euros, at the ${platform.name} rate.`,
+    t`Same amount of money, at the ${platform.name} rate.`,
     network === "dollars" ? t`A lending rate changes all the time.` : platform.measured ? "" : t`It is advertised, not measured.`,
   ].filter(Boolean).join(" ");
   simulateWith(Number.isFinite(principal) && principal ? principal : 100, platform.apy, 0);
@@ -590,10 +599,10 @@ function showSimulation(values, commission) {
 function hideAmounts(on) {
   document.body.classList.toggle("masked", on);
   $("hide-amounts").title = $("hide-amounts").ariaLabel = on ? t`Show amounts` : t`Hide amounts`;
-  localStorage.setItem("stakelith:hidden", on ? "1" : "");
+  store("stakelith:hidden", on ? "1" : "");
 }
 $("hide-amounts").addEventListener("click", () => hideAmounts(!document.body.classList.contains("masked")));
-hideAmounts(Boolean(localStorage.getItem("stakelith:hidden")));
+hideAmounts(Boolean(stored("stakelith:hidden")));
 
 square.addEventListener("click", async () => {
   state.running = true; // the square reacts right away, even before the program answers
