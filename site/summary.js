@@ -1,8 +1,9 @@
 // The core of your rewards: first everything you are staking, then what each crypto earned you.
 import { createCore, label } from "./core-sample.js";
 import { LOCALE, t } from "./language.js";
+import { money, roundMoney } from "./money.js";
 import {
-  DAY, NAMES, UNITS, clamp, hideTooltip, choiceGroup, shortDate, duration, write, euros, shortEuros, currency, showTooltip,
+  DAY, NAMES, UNITS, clamp, hideTooltip, choiceGroup, shortDate, duration, write, currency, showTooltip,
   percent, simplePercent,
 } from "./tools.js";
 
@@ -48,7 +49,7 @@ function byPeriod(gains) {
 
 /**
  * Sets up the core, its tabs and its caption.
- * show(wallets, priceOf): priceOf(w) gives the price in euros.
+ * show(wallets, priceOf): priceOf(w) gives the price in the chosen currency.
  * onView(network or "all"): after each drawing.
  */
 export function createSummary({ container, tabs, legend }, onView = () => {}) {
@@ -101,8 +102,8 @@ export function createSummary({ container, tabs, legend }, onView = () => {}) {
     const biggest = Math.max(...wallets.map(value));
     const keyOf = (w) => `address ${w.id}`;
     tooltips = new Map(wallets.map((w) => {
-      const lines = [{ value: currency(w.value, w.currency), name: "" }, { value: euros(value(w)), name: "" }];
-      if (w.apy) lines.push({ value: `≈ ${euros(value(w) * w.apy)}`, name: t`per year` }, { value: percent(w.apy), name: t`yield`, public: true });
+      const lines = [{ value: currency(w.value, w.currency), name: "" }, { value: money(value(w)), name: "" }];
+      if (w.apy) lines.push({ value: `≈ ${money(value(w) * w.apy)}`, name: t`per year` }, { value: percent(w.apy), name: t`yield`, public: true });
       return [keyOf(w), [nameOf(w), lines]];
     }));
     layerNetwork = new Map(wallets.filter((w) => w.gains.length).map((w) => [keyOf(w), w.network]));
@@ -111,7 +112,7 @@ export function createSummary({ container, tabs, legend }, onView = () => {}) {
     const nameGroup = (members) => {
       const n = sum(members, value);
       const number = members.length > 1 ? t`${members.length} addresses` : null;
-      return amountLabel(shortEuros(Math.round(n)), [UNITS[members[0].network], share(n), number].filter(Boolean).join(", "));
+      return amountLabel(roundMoney(n), [UNITS[members[0].network], share(n), number].filter(Boolean).join(", "));
     };
     core.show(groups.flatMap((members) => {
       let soFar = 0;
@@ -119,7 +120,7 @@ export function createSummary({ container, tabs, legend }, onView = () => {}) {
       return members.map((w) => ({
         key: keyOf(w), crypto: w.network, shade: .3,
         thickness: Math.max(value(w), biggest * .05), // a small share stays visible
-        label: groups.length === 1 ? amountLabel(shortEuros(Math.round(value(w))), `${nameOf(w)}, ${share(value(w))}`)
+        label: groups.length === 1 ? amountLabel(roundMoney(value(w)), `${nameOf(w)}, ${share(value(w))}`)
           : w === middle ? nameGroup(members) : null,
       }));
     }));
