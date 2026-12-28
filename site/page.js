@@ -1,15 +1,29 @@
-// What all the pages share: the menu, the language, the colors and the table of contents.
+// What all the pages share: the menu, the currency, the language, the colors and the table of contents.
+import { store, stored } from "./data.js";
 import { language, t } from "./language.js";
+import { chooseCurrency, currentCurrency, listCurrencies } from "./money.js";
 
 const root = document.documentElement;
-const stored = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
-const store = (key, value) => { try { localStorage.setItem(key, value); } catch { /* the browser refuses: never mind */ } };
 
 const menu = document.getElementById("menu");
 menu.addEventListener("click", () => {
   const open = document.body.classList.toggle("menu-open");
   menu.setAttribute("aria-expanded", open);
 });
+
+// The currency: the amounts change on the spot, and the page stays where it is
+const currencies = document.getElementById("currency");
+const showCurrency = () => {
+  currencies.value = currentCurrency();
+  currencies.previousElementSibling.textContent = currentCurrency();
+};
+listCurrencies().then(([frequent, others]) => {
+  const options = (list) => list.map(([code, name]) => new Option(name, code));
+  currencies.replaceChildren(...options(frequent), document.createElement("hr"), ...options(others));
+  showCurrency();
+});
+currencies.addEventListener("change", () => chooseCurrency(currencies.value));
+addEventListener("currency", showCurrency);
 
 // The language: the browser's one at first, then the one you choose
 const languages = document.getElementById("language");
@@ -37,12 +51,14 @@ button.addEventListener("click", () => {
 systemDark.addEventListener("change", applyColors);
 applyColors();
 
-// Brought back by the “Back” arrow, a page keeps the language and colors from before the change
+// Brought back by the “Back” arrow, a page keeps the language, the colors and the currency from before the change
 addEventListener("pageshow", (e) => {
   if (!e.persisted) return;
   if ((stored("stakelith:language") ?? language) !== language) return location.reload();
   root.dataset.theme = stored("stakelith:theme") ?? "";
   applyColors();
+  const currency = stored("stakelith:currency") ?? currentCurrency();
+  if (currency !== currentCurrency()) chooseCurrency(currency);
 });
 
 // The next page loads as soon as the mouse rests on its link
