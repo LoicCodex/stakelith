@@ -1,7 +1,9 @@
 // What all the pages share: the menu, the currency, the language, the colors and the table of contents.
 import { store, stored } from "./data.js";
-import { language, t } from "./language.js";
-import { chooseCurrency, currentCurrency, listCurrencies } from "./money.js";
+import { LOCALES, capitalize, language, t } from "./language.js";
+import { createMenu } from "./menu.js";
+import { chooseCurrency, currentCurrency, listCurrencies, ready } from "./money.js";
+import { EASE, calm } from "./tools.js";
 
 const root = document.documentElement;
 
@@ -13,25 +15,28 @@ menu.addEventListener("click", () => {
 
 // The currency: the amounts change on the spot, and the page stays where it is
 const currencies = document.getElementById("currency");
-const showCurrency = () => {
-  currencies.value = currentCurrency();
-  currencies.previousElementSibling.textContent = currentCurrency();
-};
-listCurrencies().then(([frequent, others]) => {
-  const options = (list) => list.map(([code, name]) => new Option(name, code));
-  currencies.replaceChildren(...options(frequent), document.createElement("hr"), ...options(others));
+const showCurrency = () => { currencies.lastElementChild.textContent = currentCurrency(); };
+ready.then(showCurrency);
+addEventListener("currency", () => {
   showCurrency();
+  if (!calm) currencies.lastElementChild.animate([{ transform: "translateY(70%)", opacity: 0 }, {}], { duration: 260, easing: EASE });
 });
-currencies.addEventListener("change", () => chooseCurrency(currencies.value));
-addEventListener("currency", showCurrency);
+createMenu(currencies, {
+  read: listCurrencies, current: currentCurrency, choose: chooseCurrency,
+  texts: { search: t`Currency or country`, nothing: t`No currency by that name.` },
+});
 
 // The language: the browser's one at first, then the one you choose
 const languages = document.getElementById("language");
-languages.value = language;
-languages.previousElementSibling.textContent = language;
-languages.addEventListener("change", () => {
-  store("stakelith:language", languages.value);
-  location.reload();
+languages.lastElementChild.textContent = language;
+createMenu(languages, {
+  read: () => [Object.keys(LOCALES).map((code) => (
+    { value: code, code, name: capitalize(new Intl.DisplayNames(code, { type: "language" }).of(code)), lang: code }))],
+  current: () => language,
+  choose(code) {
+    store("stakelith:language", code);
+    location.reload();
+  },
 });
 
 // Light or dark: like the computer at first, then as you prefer
