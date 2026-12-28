@@ -11,7 +11,6 @@ from staking import database, network  # noqa: E402
 
 @pytest.fixture(autouse=True)
 def isolation(tmp_path, monkeypatch):
-    """Empty database for each test, and no call to the real network."""
     monkeypatch.setattr(database, "FILE", tmp_path / "test.db")
     database.prepare()
 
