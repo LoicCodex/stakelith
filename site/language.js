@@ -5,7 +5,9 @@ const root = document.documentElement;
 export const language = root.lang; // chosen by boot.js
 
 /** How to write numbers and dates. */
-export const LOCALE = { en: "en-GB", fr: "fr-FR", es: "es-ES", de: "de-DE", it: "it-IT", pt: "pt-PT" }[language];
+export const LOCALES = { en: "en-GB", fr: "fr-FR", es: "es-ES", de: "de-DE", it: "it-IT", pt: "pt-PT" };
+export const LOCALE = LOCALES[language];
+export const capitalize = (text) => text[0].toLocaleUpperCase(LOCALE) + text.slice(1);
 
 const { texts = {}, messages = {} } = await Promise.resolve(window.translations).catch(() => null) ?? {};
 const simplify = (sentence) => sentence.replace(/\s+/g, " ").trim();
