@@ -138,6 +138,7 @@ def state():
         "running": _lock.locked(),
         "solana": data.get("solana"),
         "prices": published.get("prices", {}) | data.get("prices", {}),
+        "exchange": published.get("exchange", {}) | data.get("exchange", {}),
         "list": [{**{key: p[key] for key in ("id", "network", "name", "token", "site", "note")},
                   **{key: measures.get(p["id"], {}).get(key) for key in MEASURES}} for p in CATALOG],
     }
@@ -155,8 +156,8 @@ def measure():
         return
     try:
         current = database.read_info("platforms", {"measures": {}})
-        sources = [_solana_network, _prices, _solana_pools, _marinade, _ton, _ethereum, _babylon, _justlend, _vote,
-                   _hyperliquid]
+        sources = [_solana_network, _prices, _exchange, _solana_pools, _marinade, _ton, _ethereum, _babylon, _justlend,
+                   _vote, _hyperliquid]
         with ThreadPoolExecutor(len(sources)) as workers:
             for result in workers.map(_attempt, sources):
                 current["measures"].update(result.pop("measures", {}))
@@ -176,6 +177,10 @@ def _attempt(source):
 
 def _prices():
     return {"prices": prices.in_euros()}
+
+
+def _exchange():
+    return {"exchange": prices.exchange_rates()}
 
 
 def _from_history(token, days):
