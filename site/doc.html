@@ -25,19 +25,8 @@
         <a href="doc.html" aria-current="page">Docs</a>
       </nav>
       <div class="preferences">
-        <label class="short-menu"><span aria-hidden="true"></span>
-          <select id="currency" aria-label="Currency" autocomplete="off"></select>
-        </label>
-        <label class="short-menu"><span aria-hidden="true"></span>
-          <select id="language" aria-label="Language" autocomplete="off">
-            <option value="en" lang="en">English</option>
-            <option value="fr" lang="fr">Français</option>
-            <option value="es" lang="es">Español</option>
-            <option value="de" lang="de">Deutsch</option>
-            <option value="it" lang="it">Italiano</option>
-            <option value="pt" lang="pt">Português</option>
-          </select>
-        </label>
+        <button id="currency" type="button" class="short-menu"><span class="sr-only">Currency</span> <span translate="no"></span></button>
+        <button id="language" type="button" class="short-menu"><span class="sr-only">Language</span> <span translate="no"></span></button>
         <button id="theme" type="button" class="icon"><svg viewBox="0 0 20 20" aria-hidden="true"><mask id="crescent"><path fill="#fff" d="M0 0h20v20H0z"/><circle cx="12.4" cy="8" r="3.7"/></mask><circle class="sun" cx="10" cy="10" r="4.2" mask="url(#crescent)"/><path class="rays" d="M10 1.2v2.6M10 16.2v2.6M1.2 10h2.6M16.2 10h2.6M3.8 3.8l1.8 1.8M14.4 14.4l1.8 1.8M3.8 16.2l1.8-1.8M14.4 5.6l1.8-1.8"/></svg></button>
       </div>
       <button id="menu" type="button" class="button quiet" aria-expanded="false" aria-controls="navigation">Menu</button>
