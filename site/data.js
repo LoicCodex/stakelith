@@ -4,6 +4,10 @@ import { t, tMessage } from "./language.js";
 /** Published on the Internet, the site has no program behind it. */
 export const online = document.documentElement.classList.contains("online");
 
+/** Your settings, kept by the browser. Some browsers refuse: never mind. */
+export const stored = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+export const store = (key, value) => { try { localStorage.setItem(key, value); } catch { /* it will be forgotten */ } };
+
 const siteError = (message, status) => Object.assign(new Error(message), { status });
 
 export async function fetchJson(url, options) {
@@ -35,8 +39,15 @@ export async function ask(path, method = "GET", body) {
   return respond(method, path, body).catch((error) => { throw siteError(tMessage(error.message), error.status); });
 }
 
-/** The platforms and their yields: live if the program is running, otherwise the last ones published. */
-export async function fetchPlatforms() {
+let pending = null;
+/** The platforms, their yields and the exchange rates. The page and its menus ask together: a single request leaves. */
+export function fetchPlatforms() {
+  pending ??= readPlatforms().finally(() => { pending = null; });
+  return pending;
+}
+
+/** Live if the program is running, otherwise the last ones published. */
+async function readPlatforms() {
   const live = online ? null : await fetchJson("api/platforms").catch(() => null);
   const platforms = live ?? await fetchJson("platforms.json");
   for (const p of platforms.list) p.name = tMessage(p.name); // “Direct vote” is the only one that is not a brand
