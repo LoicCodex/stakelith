@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sources: where Stakelith’s numbers come from</title>
+  <meta name="description" content="Every Stakelith number has a public source: blockchain servers, contracts, TonAPI, Babylon, CoinGecko. The full list, and what is measured or estimated.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1b1d" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Sources: where Stakelith’s numbers come from">
+  <meta property="og:description" content="Every Stakelith number has a public source: blockchain servers, contracts, TonAPI, Babylon, CoinGecko. The full list, and what is measured or estimated.">
+  <meta property="og:image" content="https://loiccodex.github.io/stakelith/preview.jpg">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="boot.js"></script>
+  <script type="module" src="page.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="./" translate="no"><svg viewBox="0 0 29 34" aria-hidden="true"><g stroke="#17181a" stroke-width="1.7" stroke-linejoin="round"><path fill="#d6336c" d="M1.0 22.5V28.5a10.5 4 0 0 0 21 0V22.5"/><ellipse fill="#d6336c" cx="11.5" cy="22.5" rx="10.5" ry="4"/><path fill="#ffd53d" d="M7.0 14V20.5a10.5 4 0 0 0 21 0V14"/><ellipse fill="#ffe587" cx="17.5" cy="14" rx="10.5" ry="4"/><path fill="#7a3fa0" d="M1.0 5.2V12a10.5 4 0 0 0 21 0V5.2"/><ellipse fill="#a06cc4" cx="11.5" cy="5.2" rx="10.5" ry="4"/></g></svg>Stakelith</a>
+      <nav id="navigation" aria-label="Main">
+        <a href="tracker.html">My staking</a>
+        <a href="platforms.html">Platforms</a>
+        <a href="doc.html">Docs</a>
+      </nav>
+      <div class="preferences">
+        <label class="language"><span aria-hidden="true"></span>
+          <select id="language" aria-label="Language" autocomplete="off">
+            <option value="en" lang="en">English</option>
+            <option value="fr" lang="fr">Français</option>
+            <option value="es" lang="es">Español</option>
+            <option value="de" lang="de">Deutsch</option>
+            <option value="it" lang="it">Italiano</option>
+            <option value="pt" lang="pt">Português</option>
+          </select>
+        </label>
+        <button id="theme" type="button" class="icon"><svg viewBox="0 0 20 20" aria-hidden="true"><mask id="crescent"><path fill="#fff" d="M0 0h20v20H0z"/><circle cx="12.4" cy="8" r="3.7"/></mask><circle class="sun" cx="10" cy="10" r="4.2" mask="url(#crescent)"/><path class="rays" d="M10 1.2v2.6M10 16.2v2.6M1.2 10h2.6M16.2 10h2.6M3.8 3.8l1.8 1.8M14.4 14.4l1.8 1.8M3.8 16.2l1.8-1.8M14.4 5.6l1.8-1.8"/></svg></button>
+      </div>
+      <button id="menu" type="button" class="button quiet" aria-expanded="false" aria-controls="navigation">Menu</button>
+    </div>
+  </header>
+  <main>
+    <section class="page-header" style="--field: var(--field-pink); --pattern: var(--sandstone)">
+      <h1>Where the numbers come from</h1>
+      <p>The services queried, what is read there, and what they learn about you.</p>
+    </section>
+
+    <section>
+      <h2>Read, calculated or estimated</h2>
+      <div class="advice">
+        <div><h3>Read on the blockchain</h3><p>Your rewards, your balances, validators’ stake, inflation, token values.</p></div>
+        <div><h3>Calculated</h3><p>The annual yield, the real yield, the rankings. The formulas are in the <a href="doc.html#compound">documentation</a>.</p></div>
+        <div><h3>Estimated</h3><p>The counter between two rewards, the number of users, the projections.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>The services it asks</h2>
+      <div class="scrollable sources-table">
+        <table>
+          <thead><tr><th scope="col">Service</th><th scope="col">What is read there</th><th scope="col">Receives your address</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://solana.com/docs/rpc" target="_blank" rel="noopener noreferrer">Solana public server</a></td><td>validators, inflation, pools; and your rewards, in the installed program</td><td>no, unless you install Stakelith</td></tr>
+            <tr><td translate="no"><a href="https://tonapi.io" target="_blank" rel="noopener noreferrer">TonAPI</a></td><td>tsTON, stGRAM and hGRAM tokens, history of their value</td><td>yes, the TON one</td></tr>
+            <tr><td><a href="https://pocket.network" target="_blank" rel="noopener noreferrer">Pocket Network</a> and <a href="https://ethereum-rpc.publicnode.com" target="_blank" rel="noopener noreferrer">PublicNode</a></td><td>staking and lending contracts on Ethereum; Solana stake accounts and rewards, on this site</td><td>yes, your Solana and 0x ones</td></tr>
+            <tr><td translate="no"><a href="https://www.trongrid.io" target="_blank" rel="noopener noreferrer">TronGrid</a></td><td>locked TRX, votes, claimed rewards, representatives</td><td>yes, your TRON one</td></tr>
+            <tr><td translate="no"><a href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api" target="_blank" rel="noopener noreferrer">Hyperliquid</a></td><td>staked HYPE, rewards, validators</td><td>yes, the 0x one</td></tr>
+            <tr><td translate="no"><a href="https://babylonlabs.io/" target="_blank" rel="noopener noreferrer">Babylon</a></td><td>locked BTC and advertised yield</td><td>yes, the bc1 one</td></tr>
+            <tr><td translate="no"><a href="https://www.jito.network/" target="_blank" rel="noopener noreferrer">Jito</a></td><td>MEV bonus passed on by each Solana validator</td><td>no</td></tr>
+            <tr><td translate="no"><a href="https://marinade.finance/" target="_blank" rel="noopener noreferrer">Marinade</a></td><td>mSOL yield over 30 days</td><td>no</td></tr>
+            <tr><td translate="no"><a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">CoinGecko</a></td><td>price of the cryptos and of the dollar in euros</td><td>no</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top: 1.5rem">Each service also sees your IP address, like any website you visit.</p>
+    </section>
+
+    <section>
+      <h2>How we checked</h2>
+      <div class="advice">
+        <div><h3>16 validators checked</h3><p>Less than 1% difference between the calculated yield and the rewards paid in epoch 1125.</p></div>
+        <div><h3>Contracts cross-checked</h3><p>The address of each staking token on Ethereum matches the one on CoinGecko.</p></div>
+        <div><h3>Automatic tests</h3><p>They run on every change to the <a href="https://github.com/LoicCodex/stakelith" target="_blank" rel="noopener noreferrer">code</a>.</p></div>
+      </div>
+    </section>
+
+    <section class="letter">
+      <div class="text-column">
+        <h2>Further reading</h2>
+        <ul class="links">
+          <li><a href="https://solana.com/learn/what-is-staking" target="_blank" rel="noopener noreferrer">Staking explained by Solana</a></li>
+          <li><a href="https://docs.ton.org/nodes/staking/liquid-staking" target="_blank" rel="noopener noreferrer">Liquid staking on TON</a></li>
+          <li><a href="https://ethereum.org/staking/" target="_blank" rel="noopener noreferrer">Staking on ethereum.org</a></li>
+          <li><a href="https://developers.tron.network/docs/reward-calculation" target="_blank" rel="noopener noreferrer">How rewards are calculated on TRON</a></li>
+          <li><a href="https://babylonlabs.io/learn/what-is-bitcoin-staking" target="_blank" rel="noopener noreferrer">Bitcoin staking as seen by Babylon</a></li>
+        </ul>
+        <p class="note not-en">These pages are in English.</p>
+      </div>
+      <div class="text-column">
+        <h2>This site is made with</h2>
+        <p><a href="https://www.python.org" target="_blank" rel="noopener noreferrer">Python</a>, <a href="https://fastapi.tiangolo.com" target="_blank" rel="noopener noreferrer">FastAPI</a>, SQLite and the <a href="https://github.com/AlistairMcCready/Special-Gothic" target="_blank" rel="noopener noreferrer">Special Gothic</a> typeface (SIL OFL license). The patterns come from geological maps: schist, limestone, sandstone, granite, breccia, marl and salt.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      <a class="brand" href="./" translate="no"><svg viewBox="0 0 29 34" aria-hidden="true"><g stroke="#17181a" stroke-width="1.7" stroke-linejoin="round"><path fill="#d6336c" d="M1.0 22.5V28.5a10.5 4 0 0 0 21 0V22.5"/><ellipse fill="#d6336c" cx="11.5" cy="22.5" rx="10.5" ry="4"/><path fill="#ffd53d" d="M7.0 14V20.5a10.5 4 0 0 0 21 0V14"/><ellipse fill="#ffe587" cx="17.5" cy="14" rx="10.5" ry="4"/><path fill="#7a3fa0" d="M1.0 5.2V12a10.5 4 0 0 0 21 0V5.2"/><ellipse fill="#a06cc4" cx="11.5" cy="5.2" rx="10.5" ry="4"/></g></svg>Stakelith</a>
+      <p>Open source, free, and read-only.</p>
+    </div>
+    <div>
+      <h2>The site</h2>
+      <ul>
+        <li><a href="tracker.html">My staking</a></li>
+        <li><a href="platforms.html">Platforms</a></li>
+        <li><a href="tracker.html?demo">Demo</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Learn</h2>
+      <ul>
+        <li><a href="doc.html">Docs</a></li>
+        <li><a href="sources.html">Sources</a></li>
+        <li><a href="legal.html#risks">Staking risks</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>The project</h2>
+      <ul>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="https://github.com/LoicCodex/stakelith">Source code</a></li>
+        <li><a href="legal.html">Legal notice</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
