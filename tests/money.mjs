@@ -24,5 +24,5 @@ console.log(JSON.stringify({
   millions: m.shortMoney(amount * 1e4),
   axis: m.axisMoney(amount),
   growing: m.splitAmount(amount, 4),
-  menu: await m.listCurrencies(),
+  menu: m.listCurrencies(),
 }));
