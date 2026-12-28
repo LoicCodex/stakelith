@@ -3,6 +3,8 @@
     "Main": "Principal",
     "Language": "Idioma",
     "Currency": "Moeda",
+    "Currency or country": "Moeda ou país",
+    "No currency by that name.": "Nenhuma moeda com esse nome.",
     "Sort by": "Ordenar por",
     "Crypto": "Cripto",
     "Stakelith: how much does your staking really earn?": "Stakelith: quanto te rende mesmo o teu staking?",
